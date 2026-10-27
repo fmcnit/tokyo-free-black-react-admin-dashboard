@@ -7,6 +7,8 @@ import BaseLayout from 'src/layouts/BaseLayout';
 
 import SuspenseLoader from 'src/components/SuspenseLoader';
 
+
+
 const Loader = (Component) => (props) =>
   (
     <Suspense fallback={<SuspenseLoader />}>
@@ -14,7 +16,14 @@ const Loader = (Component) => (props) =>
     </Suspense>
   );
 
-// Pages
+//Auth
+const SignIn = Loader(lazy(()=> import('src/content/pages/Auth/Signin'))) 
+
+//Groups
+const Groups = Loader(lazy(() => import('src/content/pages/groups/groups')));
+const AddGroup = Loader(lazy(() => import('src/content/pages/groups/groups-add')));  
+
+//Pages
 
 const Overview = Loader(lazy(() => import('src/content/overview')));
 
@@ -81,6 +90,24 @@ const routes: RouteObject[] = [
     path: '',
     element: <BaseLayout />,
     children: [
+      {
+        path: '/signin',
+        element: <SignIn />
+      },
+      {
+        path: '',
+        element: <SidebarLayout />,
+        children: [
+          {
+            path:"groups",
+            element: <Groups />
+          }, 
+          {
+            path: 'groups-add',
+            element: <AddGroup />
+          }
+        ]
+      },
       {
         path: '/',
         element: <Overview />

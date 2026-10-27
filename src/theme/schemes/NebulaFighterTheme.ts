@@ -50,7 +50,7 @@ const colors = {
   },
   layout: {
     general: {
-      bodyBg: '#070C27'
+      bodyBg: '#ffff'
     },
     sidebar: {
       background: themeColors.primaryAlt,
