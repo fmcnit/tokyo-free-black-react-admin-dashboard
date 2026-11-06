@@ -19,7 +19,7 @@ const signIn = async ({
     { email, password },
     false
   );
-  console.log(response)
+
   return response;
 };
 
@@ -100,7 +100,7 @@ const getEmployees = async () => {
 
 const getOneEmployees = async (id: number) => {
   const response = await useApi<ApiGetOneEmployee>(`companies/employees/${id}`);
-
+  
   return response;
 };
 
@@ -139,7 +139,7 @@ const editEmployees = async (
     email,
     groups
   });
-
+  
   return response;
 };
 
@@ -158,7 +158,7 @@ const getTasks = async () => {
 };
 
 const getOneTask = async (id: number) => {
-  const response = await useApi<ApiGetOneEmployee>(`companies/tasks/${id}`);
+  const response = await useApi<ApiGetOneTask>(`companies/tasks/${id}`);
 
   return response;
 };

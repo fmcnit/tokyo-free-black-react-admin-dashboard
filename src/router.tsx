@@ -20,16 +20,44 @@ const Loader = (Component) => (props) =>
 const SignIn = Loader(lazy(()=> import('src/content/pages/Auth/Signin'))) 
 
 //Groups
-const Groups = Loader(lazy(() => import('src/content/pages/groups/groups')));
-const AddGroup = Loader(lazy(() => import('src/content/pages/groups/groups-add')));  
+const Groups = Loader(
+  lazy(() => import('src/content/pages/Groups/groups'))
+);
+const AddGroup = Loader(
+  lazy(() => import('src/content/pages/Groups/groups-add'))
+);
+const EditGroup = Loader(
+  lazy(() => import('src/content/pages/Groups/groups-edit'))
+);
 
+//Employees
+const Employees = Loader(
+  lazy(() => import('src/content/pages/Employees/Employees'))
+);
+const AddEmployees = Loader(
+  lazy(() => import('src/content/pages/Employees/Employees-add'))
+);
+const EditEmployees = Loader(
+  lazy(() => import('src/content/pages/Employees/Employees-edit'))
+);
+
+// Tasks
+const Tasks = Loader(
+  lazy(() => import('src/content/pages/Tasks/Tasks'))
+);
+const TasksAdd = Loader(
+  lazy(() => import('src/content/pages/Tasks/Tasks-add'))
+);
+const TasksEdit = Loader(
+  lazy(() => import('src/content/pages/Tasks/Tasks-edit'))
+);
 //Pages
 
 const Overview = Loader(lazy(() => import('src/content/overview')));
 
 // Dashboards
 
-const Tasks = Loader(lazy(() => import('src/content/dashboards/Tasks')));
+// const Tasks = Loader(lazy(() => import('src/content/dashboards/Tasks')));
 
 // Applications
 
@@ -99,15 +127,57 @@ const routes: RouteObject[] = [
         element: <SidebarLayout />,
         children: [
           {
-            path:"groups",
+            path: '/groups',
             element: <Groups />
-          }, 
+          },
           {
-            path: 'groups-add',
+            path: '/groups-add',
             element: <AddGroup />
+          },
+          {
+            path: '/groups/edit/:id',
+            element: <EditGroup />
           }
         ]
       },
+      {
+        path: '',
+        element: <SidebarLayout />,
+        children: [
+          {
+            path: 'employees',
+            element: <Employees />
+          },
+          {
+            path: 'employees-add',
+            element: <AddEmployees />
+          },
+          {
+            path: 'employees/edit/:id',
+            element: <EditEmployees />
+          }
+        ]
+      },
+
+      {
+        path: '',
+        element: <SidebarLayout />,
+        children: [
+          {
+            path: 'tasks',
+            element: <Tasks />
+          },
+          {
+            path: 'tasks-add',
+            element: <TasksAdd />
+          },
+          {
+            path: 'tasks-edit',
+            element: <TasksEdit />
+          }
+        ]
+      },
+
       {
         path: '/',
         element: <Overview />

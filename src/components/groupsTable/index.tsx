@@ -53,6 +53,7 @@ const GroupsTable = ({ groupsList, refreshList }: Props) => {
               <TableRow>
                 <TableCell>ID</TableCell>
                 <TableCell>Nome</TableCell>
+                <TableCell>Permissões</TableCell>
                 <TableCell align="right">Ações</TableCell>
               </TableRow>
             </TableHead>
@@ -71,6 +72,14 @@ const GroupsTable = ({ groupsList, refreshList }: Props) => {
                     </Typography>
                   </TableCell>
 
+                  <TableCell>
+                    <Typography fontWeight={'bold'} gutterBottom>
+                      {group.permissions.map((item) => (
+                      <Typography key={item.id}>{item.codename}</Typography>
+                      ))}
+                    </Typography>
+                  </TableCell>
+
                   <TableCell align="right">
                     {handlePermissionExists('change_group') && (
                       <Tooltip title="Editar Grupo">
@@ -84,21 +93,21 @@ const GroupsTable = ({ groupsList, refreshList }: Props) => {
 
                     {handlePermissionExists('delete_group') && (
                       <Tooltip title="Deletar Grupo">
-                        <IconButton 
+                        <IconButton
                           sx={{
                             '&:hover': {
                               background: theme.colors.primary.lighter
                             },
                             color: theme.palette.primary.main
                           }}
-                          color='inherit'
-                          size='small'
+                          color="inherit"
+                          size="small"
                         >
-                          <EditTwoToneIcon
+                          <DeleteTwoToneIcon
                             onClick={() => handleDeleteGroup(group.id)}
                           />
                         </IconButton>
-                      </Tooltip> 
+                      </Tooltip>
                     )}
                   </TableCell>
                 </TableRow>

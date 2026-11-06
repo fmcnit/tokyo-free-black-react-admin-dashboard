@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import PageTitle from 'src/components/PageTitle';
 import PageTitleWrapper from 'src/components/PageTitleWrapper';
-import GroupsTable from 'src/components/groupsTable';
+import GroupsTable from 'src/components/GroupsTable';
 import { PermissionsMidleware } from 'src/middlewares/permissionMidleware';
 import { GroupDetail } from 'src/models/groups';
 import { useRequests } from 'src/utils/request';
