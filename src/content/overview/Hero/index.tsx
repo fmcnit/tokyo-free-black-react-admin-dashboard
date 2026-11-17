@@ -6,7 +6,7 @@ import { styled } from '@mui/material/styles';
 
 const TypographyH1 = styled(Typography)(
   ({ theme }) => `
-    font-size: ${theme.typography.pxToRem(50)};
+    font-size: ${theme.typography.pxToRem(60)};
 `
 );
 
@@ -82,7 +82,7 @@ function Hero() {
         <Grid item md={10} lg={8} mx="auto">
           <LabelWrapper color="success">Version 2.0.0</LabelWrapper>
           <TypographyH1 sx={{ mb: 2 }} variant="h1">
-            Tokyo Free Black React Typescript Admin Dashboard
+            Dashboard de Vendas Verisure
           </TypographyH1>
           <TypographyH2
             sx={{ lineHeight: 1.5, pb: 4 }}
@@ -90,13 +90,11 @@ function Hero() {
             color="text.secondary"
             fontWeight="normal"
           >
-            High performance React template built with lots of powerful
-            Material-UI components across multiple product niches for fast &
-            perfect apps development processes
+            Portal para acompanhamento de vendas
           </TypographyH2>
           <Button
             component={RouterLink}
-            to="/dashboards/tasks"
+            to="/tasks"
             size="large"
             variant="contained"
           >

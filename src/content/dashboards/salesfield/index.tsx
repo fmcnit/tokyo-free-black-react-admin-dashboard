@@ -1,4 +1,4 @@
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import PageHeader from './PageHeader';
 import Footer from 'src/components/Footer';
@@ -23,6 +23,11 @@ import Projects from './Projects';
 import Checklist from './Checklist';
 import Profile from './Profile';
 import TaskSearch from './TaskSearch';
+import { useRequests } from 'src/utils/request';
+import { Task } from 'src/models/task';
+import { useParams } from 'react-router';
+import { Employee, EmployeeDetail } from 'src/models/employee';
+
 
 const TabsContainerWrapper = styled(Box)(
   ({ theme }) => `
@@ -106,11 +111,50 @@ const TabsContainerWrapper = styled(Box)(
   `
 );
 
-function DashboardTasks() {
+function SalesField() {
   const theme = useTheme();
+  
 
   const [currentTab, setCurrentTab] = useState<string>('analytics');
+  const [tasksData, setTasksData] = useState<Task[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
 
+  const { getOneTask, getOneEmployees, getUser } = useRequests();
+
+  const handleGetUser = async () =>{
+    const response = await getUser()
+    if(!response.detail){
+      return response.data
+    }
+  }
+  const { id: employee_id } = useParams()
+
+  
+
+  const handleGetTasks = async () => {
+      const response = await getOneTask(+employee_id);
+      
+      if(response.detail){
+        return
+      }    
+  }
+
+  const handleGetEmployee = async () => {
+    const response = await getOneEmployees(+employee_id);
+    
+    if(response.detail) return
+
+    const employeeData = {
+      id: response.data.id,
+      name: response.data.name,
+      email: response.data.email,
+      groups: response.data.groups
+    }
+
+    return employeeData
+  }
+  
+ 
   const tabs = [
     { value: 'analytics', label: 'Analytics Overview' },
     { value: 'taskSearch', label: 'Task Search' }
@@ -125,9 +169,9 @@ function DashboardTasks() {
       <Helmet>
         <title>Tasks Dashboard</title>
       </Helmet>
-      <PageTitleWrapper>
-        <PageHeader />
-      </PageTitleWrapper>
+      {/* <PageTitleWrapper>
+        <PageHeader employee={employee} />
+      </PageTitleWrapper> */}
       <Container maxWidth="lg">
         <TabsContainerWrapper>
           <Tabs
@@ -197,7 +241,10 @@ function DashboardTasks() {
                             background: `${theme.colors.alpha.white[70]}`
                           }}
                         >
-                          <Checklist />
+                          <Checklist
+                            taskList={tasksData}
+                            refreshList={handleGetTasks}
+                          />
                         </Box>
                       </Grid>
                       <Grid item xs={12} md={6}>
@@ -225,4 +272,6 @@ function DashboardTasks() {
   );
 }
 
-export default DashboardTasks;
+export default SalesField;
+
+

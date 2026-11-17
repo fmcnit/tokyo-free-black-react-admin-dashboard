@@ -9,13 +9,16 @@ import {
   Snackbar,
   Typography
 } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 
 import MuiAlert from '@mui/material/Alert';
 
 import { useAuth } from 'src/utils/auth';
 import { useNavigate } from 'react-router';
+import { useRequests } from 'src/utils/request';
+import { Employee, EmployeeDetail } from 'src/models/employee';
+import { User } from 'src/models/auth';
 
 const MainContent = styled(Box)(
   () => `
@@ -30,12 +33,22 @@ const MainContent = styled(Box)(
 `
 );
 
+
 const SignIn = () => {
   const navigate = useNavigate()
 
   const [snackBarMessage, setSnackBarMessage] = useState('');
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
+  const [is_owner, setIs_owner] = useState(false)
+  const [userData, setUserData] = useState<User>({
+    id: 0,
+    name: '',
+    email: '',
+    password: '',
+    is_owner: false
+  })
+
 
   const { handleSignIn } = useAuth();
 
@@ -50,8 +63,20 @@ const SignIn = () => {
         setSnackBarMessage('Email ou senha incorretos')
         return
     }
+
+    const requestData = requestSignIn.data.user.is_owner
+
     
-    navigate('/')
+
+    console.log(requestData)
+    
+    if(userData.is_owner){
+      navigate("/employee")
+    }else{
+      navigate('/tasks');
+    }
+
+    
   };
 
   return (

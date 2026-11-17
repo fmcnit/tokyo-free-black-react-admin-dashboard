@@ -20,17 +20,7 @@ function Profile() {
 
   return (
     <Box>
-      <Avatar
-        sx={{
-          mx: 'auto',
-          mb: 1.5,
-          width: theme.spacing(12),
-          height: theme.spacing(12)
-        }}
-        variant="rounded"
-        alt="Craig Donin"
-        src="/static/images/avatars/4.jpg"
-      />
+      
       <Typography align="center" variant="h4" gutterBottom>
         Craig Donin
       </Typography>

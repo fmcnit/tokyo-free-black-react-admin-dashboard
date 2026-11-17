@@ -1,6 +1,6 @@
 import { Box, Button, Container, Typography } from '@mui/material';
 import { ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { Navigate } from 'react-router';
 import { useAuth } from 'src/utils/auth';
 
 
@@ -11,12 +11,12 @@ type Props = {
 
 
 export const PermissionsMidleware = ({ children, codename }: Props) => {
-    const navigate = useNavigate()
+    
 
     const { handlePermissionExists } = useAuth()
 
     const handleRefreshPage = ()=>{
-        navigate(0)
+        return <Navigate to="/" replace />;
     }
 
     if(!handlePermissionExists(codename)) {

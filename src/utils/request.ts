@@ -12,6 +12,7 @@ const signIn = async ({
 }: {
   email: string;
   password: string;
+
 }) => {
   const response = await useApi<ApiSignIn>(
     'auth/signin',

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 
 import {
   Avatar,
@@ -62,7 +62,9 @@ const UserBoxDescription = styled(Typography)(
 
 function HeaderUserbox() {
   
-  const { user } = useAuth()
+  const { user, handleSignOut } = useAuth()
+
+  const navigate = useNavigate()
 
   const ref = useRef<any>(null);
   const [isOpen, setOpen] = useState<boolean>(false);
@@ -75,15 +77,20 @@ function HeaderUserbox() {
     setOpen(false);
   };
 
+  const handleSignOutBtn = (): void =>{
+    handleSignOut()
+    navigate('/signin')
+  }
+
   return (
     <>
       <UserBoxButton color="secondary" ref={ref} onClick={handleOpen}>
-        <Avatar variant="rounded" alt={user.user.name} src={user.user.email} />
+        
         <Hidden mdDown>
           <UserBoxText>
             <UserBoxLabel variant="body1">{user.user.name}</UserBoxLabel>
             <UserBoxDescription variant="body2">
-              {user.user.name}
+              {user.user.email}
             </UserBoxDescription>
           </UserBoxText>
         </Hidden>
@@ -109,11 +116,11 @@ function HeaderUserbox() {
           <UserBoxText>
             <UserBoxLabel variant="body1">{user.user.name}</UserBoxLabel>
             <UserBoxDescription variant="body2">
-              {user.user.name}
+              {user.user.email}
             </UserBoxDescription>
           </UserBoxText>
         </MenuUserBox>
-        <Divider sx={{ mb: 0 }} />
+        {/* <Divider sx={{ mb: 0 }} />
         <List sx={{ p: 1 }} component="nav">
           <ListItem button to="/management/profile/details" component={NavLink}>
             <AccountBoxTwoToneIcon fontSize="small" />
@@ -132,9 +139,9 @@ function HeaderUserbox() {
             <ListItemText primary="Account Settings" />
           </ListItem>
         </List>
-        <Divider />
+        <Divider /> */}
         <Box sx={{ m: 1 }}>
-          <Button color="primary" fullWidth>
+          <Button color="primary" fullWidth onClick={handleSignOutBtn}>
             <LockOpenTwoToneIcon sx={{ mr: 1 }} />
             Sign out
           </Button>

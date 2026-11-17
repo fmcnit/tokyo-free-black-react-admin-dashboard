@@ -20,6 +20,9 @@ import AssignmentTwoToneIcon from '@mui/icons-material/AssignmentTwoTone';
 import AccountTreeTwoToneIcon from '@mui/icons-material/AccountTreeTwoTone';
 import BusinessCenterTwoToneIcon from '@mui/icons-material/BusinessCenterTwoTone';
 
+import { Task } from 'src/models/task';
+
+
 const TimelineWrapper = styled(Timeline)(
   ({ theme }) => `
     margin-left: ${theme.spacing(2)};
@@ -50,7 +53,13 @@ const CheckboxWrapper = styled(Checkbox)(
 `
 );
 
-function Checklist() {
+type Props = {
+  taskList: Task[];
+  refreshList: () => void;
+};
+
+function Checklist({ taskList }: Props) {
+
   return (
     <Box>
       <CardHeader
@@ -65,7 +74,7 @@ function Checklist() {
             </IconButton>
           </Tooltip>
         }
-        title="Checklist"
+        title="Campanhas"
       />
       <TimelineWrapper>
         <TimelineItem>
@@ -85,18 +94,13 @@ function Checklist() {
               "Tasks Quick List"
             </Typography>
             <FormGroup>
-              <FormControlLabel
-                control={<CheckboxWrapper color="primary" name="checkedC" />}
-                label="Prepare website launch"
-              />
-              <FormControlLabel
-                control={<CheckboxWrapper color="primary" name="checkedC" />}
-                label="Build React Native application"
-              />
-              <FormControlLabel
-                control={<CheckboxWrapper color="primary" name="checkedC" />}
-                label="Fix remaining bugs for first 4 pages"
-              />
+              {taskList.map((task) => (
+                <FormControlLabel
+                  key={task.id}
+                  control={<CheckboxWrapper color="primary" name={task.title} />}
+                  label={task.title}
+                />
+              ))}
             </FormGroup>
           </TimelineContent>
         </TimelineItem>
