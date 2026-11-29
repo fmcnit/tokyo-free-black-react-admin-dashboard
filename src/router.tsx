@@ -51,10 +51,15 @@ const TasksAdd = Loader(
 const TasksEdit = Loader(
   lazy(() => import('src/content/pages/Tasks/Tasks-edit'))
 );
-//Pages
 
-const SalesField = Loader(lazy(() => import('src/content/dashboards/salesfield/index')));
-
+//Sales
+const SalesField = Loader(
+  lazy(() => import('src/content/dashboards/salesfield/index'))
+);
+const SalesPage = Loader(
+  lazy(() => import('src/content/pages/Sales/Sales'))
+);
+const AddSales = Loader(lazy(() => import('src/content/pages/Sales/Sales-add')));
 // Status
 
 const Status404 = Loader(
@@ -70,10 +75,6 @@ const routes: RouteObject[] = [
       {
         path: '/dashboards/:id',
         element: <SalesField />
-      },
-      {
-        path: 'overview',
-        element: <Navigate to="/employees" replace />
       },
       {
         path: '*',
@@ -135,6 +136,20 @@ const routes: RouteObject[] = [
           {
             path: 'tasks-edit',
             element: <TasksEdit />
+          }
+        ]
+      },
+      {
+        path: '',
+        element: <SidebarLayout />,
+        children: [
+          {
+            path: 'sales',
+            element: <SalesPage />
+          },
+          {
+            path: 'sales-add',
+            element: <AddSales />
           }
         ]
       }

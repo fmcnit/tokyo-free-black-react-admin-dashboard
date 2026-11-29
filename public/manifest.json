@@ -2,9 +2,9 @@
   "theme_color": "#1975ff",
   "background_color": "#f2f5f9",
   "display": "standalone",
-  "start_url": ".",
-  "short_name": "Tokyo Free Black",
-  "name": "Tokyo Free Black React Typescript Admin Dashboard",
+  "start_url": "/signin",
+  "short_name": "Dashboard Verisure",
+  "name": "Dashboard Sales Verisure",
   "icons": [
     {
       "src": "/icon-192x192.png",

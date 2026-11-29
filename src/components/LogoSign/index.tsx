@@ -1,3 +1,4 @@
+import { Image } from '@mui/icons-material';
 import {
   Box,
   Tooltip,
@@ -103,24 +104,7 @@ function Logo() {
       arrow
     >
       <LogoWrapper to="/overview">
-        <Badge
-          sx={{
-            '.MuiBadge-badge': {
-              fontSize: theme.typography.pxToRem(11),
-              right: -2,
-              top: 8
-            }
-          }}
-          overlap="circular"
-          color="success"
-          badgeContent="2.0"
-        >
-          <LogoSignWrapper>
-            <LogoSign>
-              <LogoSignInner />
-            </LogoSign>
-          </LogoSignWrapper>
-        </Badge>
+        Logo Verisure
       </LogoWrapper>
     </TooltipWrapper>
   );

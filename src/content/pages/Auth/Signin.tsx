@@ -40,16 +40,8 @@ const SignIn = () => {
   const [snackBarMessage, setSnackBarMessage] = useState('');
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
-  const [is_owner, setIs_owner] = useState(false)
-  const [userData, setUserData] = useState<User>({
-    id: 0,
-    name: '',
-    email: '',
-    password: '',
-    is_owner: false
-  })
 
-
+  const { getOneEmployees } = useRequests()
   const { handleSignIn } = useAuth();
 
   const handleSignInBtn = async () => {
@@ -59,26 +51,23 @@ const SignIn = () => {
     }
 
     const requestSignIn = await handleSignIn(emailInput, passwordInput)
+
     if(requestSignIn.detail){
         setSnackBarMessage('Email ou senha incorretos')
         return
     }
-
-    const requestData = requestSignIn.data.user.is_owner
-
     
 
-    console.log(requestData)
-    
-    if(userData.is_owner){
-      navigate("/employee")
+    if(requestSignIn.data.user.is_owner){
+      navigate("/employees")
+      
     }else{
-      navigate('/tasks');
+      const userId = requestSignIn.data.user.id
+      navigate(`/dashboards/${userId}`);
     }
 
     
-  };
-
+  }  
   return (
     <>
       <Helmet>
@@ -130,3 +119,7 @@ const SignIn = () => {
 };
 
 export default SignIn;
+function getUser() {
+  throw new Error('Function not implemented.');
+}
+

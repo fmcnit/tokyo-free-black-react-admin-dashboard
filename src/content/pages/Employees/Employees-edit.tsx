@@ -20,14 +20,13 @@ const EditEmployees = () => {
     const navigate = useNavigate()
 
     const { id: employee_id } = useParams()
-
+    
     const { getGroups, getOneEmployees, editEmployees } = useRequests()
 
     const handleGetGroups = async () => {
       const response = await getGroups()
     
       if(!response.detail){
-        console.log(response.data)
         setGroupsData(response.data.groups);
       }
 

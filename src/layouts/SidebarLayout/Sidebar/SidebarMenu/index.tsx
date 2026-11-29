@@ -316,8 +316,41 @@ function SidebarMenu() {
             </List>
           </SubMenuWrapper>
         </List>
-
-        
+        <List
+          component="div"
+          subheader={
+            <ListSubheader component="div" disableSticky>
+              Vendas
+            </ListSubheader>
+          }
+        >
+          <SubMenuWrapper>
+            <List component="div">
+              <ListItem component="div">
+                <Button
+                  disableRipple
+                  component={RouterLink}
+                  onClick={closeSidebar}
+                  to="/sales"
+                  startIcon={<Tune />}
+                >
+                  Gerenciar
+                </Button>
+              </ListItem>
+              <ListItem component="div">
+                <Button
+                  disableRipple
+                  component={RouterLink}
+                  onClick={closeSidebar}
+                  to="/sales-add"
+                  startIcon={<Add />}
+                >
+                  Adicionar
+                </Button>
+              </ListItem>
+            </List>
+          </SubMenuWrapper>
+        </List>
       </MenuWrapper>
     </>
   );

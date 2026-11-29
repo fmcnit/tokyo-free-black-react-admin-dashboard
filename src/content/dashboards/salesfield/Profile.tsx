@@ -14,18 +14,25 @@ import {
 import PhoneTwoToneIcon from '@mui/icons-material/PhoneTwoTone';
 import EmailTwoToneIcon from '@mui/icons-material/EmailTwoTone';
 import MessageTwoToneIcon from '@mui/icons-material/MessageTwoTone';
+import { Group } from 'src/models/groups';
 
-function Profile() {
+type PropsProfile = {
+  name: string;
+  email: string;
+  group: Group[];
+};
+
+function Profile(employee: PropsProfile) {
   const theme = useTheme();
+  
 
   return (
     <Box>
-      
       <Typography align="center" variant="h4" gutterBottom>
-        Craig Donin
+        {employee.name}
       </Typography>
       <Typography align="center" variant="subtitle2" gutterBottom>
-        Senior Web Developer
+        {employee.group.map((group) => group.name).join(', ')}
       </Typography>
 
       <Box display="flex" alignItems="center" justifyContent="center">
@@ -57,6 +64,7 @@ function Profile() {
             sx={{
               mx: 0.5
             }}
+              
           >
             <EmailTwoToneIcon />
           </IconButton>

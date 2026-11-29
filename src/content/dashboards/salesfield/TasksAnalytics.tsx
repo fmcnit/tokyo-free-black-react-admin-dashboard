@@ -149,23 +149,24 @@ function TasksAnalytics() {
   const periods = [
     {
       value: 'today',
-      text: 'Today'
+      text: 'Primeira Quinzena'
     },
     {
       value: 'yesterday',
-      text: 'Yesterday'
+      text: 'Segunda Quinzena'
     },
     {
       value: 'last_month',
-      text: 'Last month'
+      text: 'Mes Atual'
     },
     {
       value: 'last_year',
-      text: 'Last year'
+      text: 'Semana'
     }
   ];
 
   const actionRef1 = useRef<any>(null);
+  console.log('actionRef1', actionRef1);
   const [openPeriod, setOpenMenuPeriod] = useState<boolean>(false);
   const [period, setPeriod] = useState<string>(periods[3].text);
 
@@ -226,7 +227,7 @@ function TasksAnalytics() {
           }}
         >
           <DotPrimary />
-          tasks created
+          Vendas Totais
         </Typography>
         <Typography
           variant="body2"
@@ -237,7 +238,7 @@ function TasksAnalytics() {
           }}
         >
           <DotPrimaryLight />
-          tasks completed
+          Vendas RP
         </Typography>
       </Box>
       <Chart

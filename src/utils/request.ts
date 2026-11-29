@@ -4,6 +4,7 @@ import { ApiGetPermissions } from 'src/models/permission';
 import { ApiGetGroups, ApiGetOneGroup } from 'src/models/groups';
 import { ApiGetEmployees, ApiGetOneEmployee } from 'src/models/employee';
 import { ApiGetOneTask, ApiGetTasks } from 'src/models/task';
+import { ApiGetOneSale, ApiGetSales } from 'src/models/sales';
 
 // Authentication
 const signIn = async ({
@@ -104,6 +105,16 @@ const getOneEmployees = async (id: number) => {
   
   return response;
 };
+
+
+const getEmployeeByUserId = async (userId: number) => {
+  const response = await useApi<ApiGetOneEmployee>(
+    `companies/employees/by-user/${userId}`
+  );
+
+  return response;
+};
+
 
 const addEmployees = async ({
   name,
@@ -221,6 +232,51 @@ const deleteTask = async (id: number) => {
   return response;
 };
 
+const getSales = async () => {
+  const response = await useApi<ApiGetSales>(`companies/sales`);
+
+  return response;
+};
+
+const getSaleDetail = async (id: number) => {
+  const response = await useApi<ApiGetOneSale>(`companies/sales/${id}`);
+
+  return response;
+};
+
+const addSale = async ({ 
+  client,
+  direct_commission,
+  date_sale,
+  type_sale,
+  amount_installation,
+  employee_id
+}: {
+  client: string;
+  direct_commission: number;
+  date_sale: string;
+  type_sale: string;
+  amount_installation: number;
+  employee_id: number;
+}) => {
+  const response = await useApi<ApiGetOneSale>('companies/sales', 'POST', {
+    client,
+    direct_commission,
+    date_sale,
+    type_sale,
+    amount_installation,
+    employee_id
+  });
+
+  return response;
+};
+
+const deleteSales = async (id: number) => {
+  const response = await useApi(`companies/sales/${id}`, 'DELETE');
+
+  return response;
+};
+
 export const useRequests = () => ({
     //Auth
     signIn,
@@ -239,6 +295,7 @@ export const useRequests = () => ({
     // Employees
     getEmployees,
     getOneEmployees,
+    getEmployeeByUserId,
     addEmployees,
     editEmployees,
     deleteEmployees,
@@ -248,5 +305,11 @@ export const useRequests = () => ({
     getOneTask,
     addTask,
     editTask,
-    deleteTask
+    deleteTask,
+
+    // Sales
+    getSales,
+    getSaleDetail,
+    addSale,
+    deleteSales
 });

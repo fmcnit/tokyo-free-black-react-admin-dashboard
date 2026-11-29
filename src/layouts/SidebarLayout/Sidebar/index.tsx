@@ -89,7 +89,7 @@ function Sidebar() {
             size="small"
             fullWidth
           >
-            Upgrade to PRO
+            Usar pra alguma coisa
           </Button>
         </Box>
       </SidebarWrapper>

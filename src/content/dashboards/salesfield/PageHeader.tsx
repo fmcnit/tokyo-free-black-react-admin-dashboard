@@ -10,8 +10,6 @@ import {
 import DocumentScannerTwoToneIcon from '@mui/icons-material/DocumentScannerTwoTone';
 import AddAlertTwoToneIcon from '@mui/icons-material/AddAlertTwoTone';
 
-import { EmployeeDetail } from 'src/models/employee';
-
 const AvatarPageTitle = styled(Avatar)(
   ({ theme }) => `
       width: ${theme.spacing(8)};
@@ -36,11 +34,12 @@ const AvatarPageTitle = styled(Avatar)(
 `
 );
 
-type Props = {
-  employee: {}
+type Props ={
+  name: string
+  email: string
 }
 
-function PageHeader( employee: Props ) {
+function PageHeader( employee : Props ) {
 
   return (
     <Box
@@ -55,11 +54,10 @@ function PageHeader( employee: Props ) {
         </AvatarPageTitle>
         <Box>
           <Typography variant="h3" component="h3" gutterBottom>
-            Olá, {employee}!
+            Olá, {employee.name}!
           </Typography>
-          <Typography variant="subtitle2">
-            Manage your day to day tasks with style! Enjoy a well built UI
-            system.
+          <Typography variant="subtitle1" component="p" gutterBottom>
+            {employee.email}
           </Typography>
         </Box>
       </Box>

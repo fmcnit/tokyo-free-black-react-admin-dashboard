@@ -100,7 +100,7 @@ function Performance() {
           <Box>
             <Typography variant="h1">23</Typography>
             <TypographySecondary variant="subtitle2" noWrap>
-              tasks created
+              Vendas Totais
             </TypographySecondary>
           </Box>
         </Box>
@@ -123,7 +123,7 @@ function Performance() {
           <Box>
             <Typography variant="h1">5</Typography>
             <TypographySecondary variant="subtitle2" noWrap>
-              tasks closed
+              Vendas RPs
             </TypographySecondary>
           </Box>
         </Box>

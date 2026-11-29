@@ -22,11 +22,13 @@ import Performance from './Performance';
 import Projects from './Projects';
 import Checklist from './Checklist';
 import Profile from './Profile';
-import TaskSearch from './TaskSearch';
 import { useRequests } from 'src/utils/request';
 import { Task } from 'src/models/task';
 import { useParams } from 'react-router';
-import { Employee, EmployeeDetail } from 'src/models/employee';
+import { Group } from 'src/models/groups';
+import SalesList from './SalesList';
+import { set } from 'date-fns';
+import { Sales } from 'src/models/sales';
 
 
 const TabsContainerWrapper = styled(Box)(
@@ -111,53 +113,44 @@ const TabsContainerWrapper = styled(Box)(
   `
 );
 
+
+
 function SalesField() {
   const theme = useTheme();
-  
-
+ 
   const [currentTab, setCurrentTab] = useState<string>('analytics');
-  const [tasksData, setTasksData] = useState<Task[]>([]);
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  
+  const [employeeSales, setEmployeeSales] = useState<Sales[]>([]);
+  const [employeeId, setEmployeeId] = useState<number>(0);
+  const [nameEmployee, setNameEmployee] = useState('');
+  const [emailEmployee, setEmailEmployee] = useState('');
+  const [groupsEmployee, setGroupsEmployee] = useState<Group[]>([]);
 
-  const { getOneTask, getOneEmployees, getUser } = useRequests();
 
-  const handleGetUser = async () =>{
-    const response = await getUser()
-    if(!response.detail){
-      return response.data
-    }
-  }
-  const { id: employee_id } = useParams()
-
+  const { getEmployeeByUserId } = useRequests();
   
 
-  const handleGetTasks = async () => {
-      const response = await getOneTask(+employee_id);
-      
-      if(response.detail){
-        return
-      }    
-  }
+  const { id: userId } = useParams()
 
   const handleGetEmployee = async () => {
-    const response = await getOneEmployees(+employee_id);
-    
-    if(response.detail) return
-
-    const employeeData = {
-      id: response.data.id,
-      name: response.data.name,
-      email: response.data.email,
-      groups: response.data.groups
+    const response = await getEmployeeByUserId(+userId);
+    console.log('response', response);
+    if (!response.detail) {
+      setEmployeeId(response.data.id);
+      setNameEmployee(response.data.name);
+      setEmailEmployee(response.data.email);
+      setGroupsEmployee(response.data.groups);
     }
-
-    return employeeData
-  }
+  };
   
- 
+  useEffect(()=>{
+    handleGetEmployee()
+  },[])
+  
+
   const tabs = [
-    { value: 'analytics', label: 'Analytics Overview' },
-    { value: 'taskSearch', label: 'Task Search' }
+    { value: 'analytics', label: 'Analise de Comissão' },
+    { value: 'taskSearch', label: 'Lista de Vendas' }
   ];
 
   const handleTabsChange = (_event: ChangeEvent<{}>, value: string): void => {
@@ -169,9 +162,9 @@ function SalesField() {
       <Helmet>
         <title>Tasks Dashboard</title>
       </Helmet>
-      {/* <PageTitleWrapper>
-        <PageHeader employee={employee} />
-      </PageTitleWrapper> */}
+        <PageTitleWrapper>
+          <PageHeader name={nameEmployee} email={emailEmployee} />
+        </PageTitleWrapper>
       <Container maxWidth="lg">
         <TabsContainerWrapper>
           <Tabs
@@ -199,7 +192,7 @@ function SalesField() {
               <>
                 <Grid item xs={12}>
                   <Box p={4}>
-                    <TeamOverview />
+                    <TeamOverview name={nameEmployee} email={emailEmployee} group={groupsEmployee} />
                   </Box>
                 </Grid>
                 <Grid item xs={12}>
@@ -241,15 +234,15 @@ function SalesField() {
                             background: `${theme.colors.alpha.white[70]}`
                           }}
                         >
-                          <Checklist
+                          {/* <Checklist
                             taskList={tasksData}
                             refreshList={handleGetTasks}
-                          />
+                          /> */}
                         </Box>
                       </Grid>
                       <Grid item xs={12} md={6}>
                         <Box p={4}>
-                          <Profile />
+                          <Profile name={nameEmployee} email={emailEmployee} group={groupsEmployee} />
                         </Box>
                       </Grid>
                     </Grid>
@@ -260,7 +253,7 @@ function SalesField() {
             {currentTab === 'taskSearch' && (
               <Grid item xs={12}>
                 <Box p={4}>
-                  <TaskSearch />
+                  <SalesList employeeSales={employeeSales} />
                 </Box>
               </Grid>
             )}

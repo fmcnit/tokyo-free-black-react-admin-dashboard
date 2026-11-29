@@ -1,4 +1,5 @@
 import { Group } from "./groups"
+import { Sales } from "./sales"
 
 export type Employee = {
     id: number 
@@ -9,6 +10,7 @@ export type Employee = {
 
 export type EmployeeDetail = Employee & {
     groups: Group[]
+    sales: Sales[]
 
 }
 
