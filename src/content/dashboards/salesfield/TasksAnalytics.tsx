@@ -166,7 +166,7 @@ function TasksAnalytics() {
   ];
 
   const actionRef1 = useRef<any>(null);
-  console.log('actionRef1', actionRef1);
+  
   const [openPeriod, setOpenMenuPeriod] = useState<boolean>(false);
   const [period, setPeriod] = useState<string>(periods[3].text);
 

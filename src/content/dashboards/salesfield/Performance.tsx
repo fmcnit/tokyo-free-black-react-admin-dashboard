@@ -10,6 +10,7 @@ import {
 } from '@mui/material';
 import AssignmentTurnedInTwoToneIcon from '@mui/icons-material/AssignmentTurnedInTwoTone';
 import CancelPresentationTwoToneIcon from '@mui/icons-material/CancelPresentationTwoTone';
+import { Sales } from 'src/models/sales';
 
 const RootWrapper = styled(Card)(
   ({ theme }) => `
@@ -59,9 +60,20 @@ const LinearProgressWrapper = styled(LinearProgress)(
 `
 );
 
-function Performance() {
+type PerformanceProps = {
+  totalSales: Sales[];
+  
+};
+
+function Performance({ totalSales }: PerformanceProps) {
   const theme = useTheme();
 
+  const goalRp = 2; // Define a goal for the number of sales
+  const goalsales = 6
+  const salesRP = totalSales.filter((sale) => sale.type_sale === '1').length
+
+  const salesPerformance = totalSales.length / goalsales * 100;
+  
   return (
     <RootWrapper
       sx={{
@@ -89,18 +101,31 @@ function Performance() {
           }}
           alignItems="center"
         >
-          <AvatarSuccess
-            sx={{
-              mr: 2
-            }}
-            variant="rounded"
-          >
-            <AssignmentTurnedInTwoToneIcon fontSize="large" />
-          </AvatarSuccess>
+          {totalSales.length >= goalsales ? (
+            <AvatarSuccess
+              sx={{
+                mr: 2,
+                backgroundColor: 'green'
+              }}
+              variant="rounded"
+            >
+              <AssignmentTurnedInTwoToneIcon fontSize="large" />
+            </AvatarSuccess>
+          ) : (
+            <AvatarError
+              sx={{
+                mr: 2,
+                backgroundColor: 'gray'
+              }}
+              variant="rounded"
+            >
+              <CancelPresentationTwoToneIcon fontSize="large" />
+            </AvatarError>
+          )}
           <Box>
-            <Typography variant="h1">23</Typography>
+            <Typography variant="h1">{totalSales.length}</Typography>
             <TypographySecondary variant="subtitle2" noWrap>
-              Vendas Totais
+              Vendas Totais - Meta {goalsales}
             </TypographySecondary>
           </Box>
         </Box>
@@ -112,24 +137,37 @@ function Performance() {
           }}
           alignItems="center"
         >
-          <AvatarError
-            sx={{
-              mr: 2
-            }}
-            variant="rounded"
-          >
-            <CancelPresentationTwoToneIcon fontSize="large" />
-          </AvatarError>
+          {salesRP >= goalRp ? (
+            <AvatarSuccess
+              sx={{
+                mr: 2,
+                backgroundColor: "green",
+              }}
+              variant="rounded"
+            >
+              <AssignmentTurnedInTwoToneIcon fontSize="large" />
+            </AvatarSuccess>
+          ) : (
+            <AvatarError
+              sx={{
+                mr: 2,
+                backgroundColor: "grey",
+              }}
+              variant="rounded"
+            >
+              <CancelPresentationTwoToneIcon fontSize="large" />
+            </AvatarError>
+          )}
           <Box>
-            <Typography variant="h1">5</Typography>
+            <Typography variant="h1">{salesRP}</Typography>
             <TypographySecondary variant="subtitle2" noWrap>
-              Vendas RPs
+              Vendas RPs - Meta {goalRp}
             </TypographySecondary>
           </Box>
         </Box>
         <Box pt={3}>
           <LinearProgressWrapper
-            value={73}
+            value={salesPerformance}
             color="primary"
             variant="determinate"
           />

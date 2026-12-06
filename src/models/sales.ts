@@ -16,7 +16,7 @@ export type SaleDetail = {
   date_sale: string;
   type_sale: string;
   amount_installation: number;
-  employee: EmployeeDetail;
+  employee_id: EmployeeDetail;
 };
 
 export type ApiGetSales = {

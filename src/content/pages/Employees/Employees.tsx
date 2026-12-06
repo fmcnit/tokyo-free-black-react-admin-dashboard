@@ -12,7 +12,7 @@ import { useRequests } from "src/utils/request";
 const Employees = ()=>{
     const [requestLoading, setRequestLoading] = useState(true)
     const [employeeData, setEmployeeData] = useState<Employee[]>([]);
-    console.log(employeeData)
+    
     const { getEmployees } = useRequests()
 
     const handleGetEmployees = async ()=>{

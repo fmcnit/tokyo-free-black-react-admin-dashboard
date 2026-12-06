@@ -42,12 +42,8 @@ const OutlinedInputWrapper = styled(OutlinedInput)(
 `
 );
 
-type SalesListProps = {
-  employeeSales: Sales[];
-};
 
-
-function SalesList( { employeeSales }: SalesListProps ) {
+function SalesList( {children}: {children: React.ReactNode} ) {
 
   return (
     <Box>
@@ -59,7 +55,7 @@ function SalesList( { employeeSales }: SalesListProps ) {
         </PageTitleWrapper>
 
         <Container maxWidth="xl">
-            <SalesTable employeeSales={employeeSales} />
+            {children}
         </Container>
   </Box>         
   );

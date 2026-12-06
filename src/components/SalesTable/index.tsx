@@ -5,16 +5,23 @@ import EditTwoToneIcon from '@mui/icons-material/EditTwoTone';
 import { Sales } from "src/models/sales";
 import { useAuth } from "src/utils/auth";
 import { useRequests } from "src/utils/request";
+import { useState } from "react";
+import { Employee, EmployeeDetail } from "src/models/employee";
 
 type SalesTableProps = {
   employeeSales: Sales[];
+  employeesData?: Employee[];
+  employee?: EmployeeDetail
+  refreshList: () => void;
 };
 
 
-const SalesTable = ({ employeeSales }: SalesTableProps) => {
-    const { handlePermissionExists } = useAuth();
+const SalesTable = ({ employeeSales, employeesData, employee }: SalesTableProps) => {
+  
 
-  const { deleteSales } = useRequests();
+  const { handlePermissionExists } = useAuth();
+
+  const { deleteSales, getEmployees } = useRequests();
 
   const navigate = useNavigate();
 
@@ -26,8 +33,7 @@ const SalesTable = ({ employeeSales }: SalesTableProps) => {
     await deleteSales(id);
     
   }
-  console.log(employeeSales)
-
+  
   return (
     <Container maxWidth="lg">
       <Card>
@@ -35,10 +41,9 @@ const SalesTable = ({ employeeSales }: SalesTableProps) => {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>ID</TableCell>
+                <TableCell>Cliente</TableCell>
                 <TableCell>Tipo</TableCell>
                 <TableCell>Data</TableCell>
-                
               </TableRow>
             </TableHead>
             <TableBody>
@@ -46,13 +51,13 @@ const SalesTable = ({ employeeSales }: SalesTableProps) => {
                 <TableRow hover key={sale.id}>
                   <TableCell>
                     <Typography fontWeight={'bold'} gutterBottom>
-                      #{sale.id}
+                      #{sale.client}
                     </Typography>
                   </TableCell>
 
                   <TableCell>
                     <Typography fontWeight={'bold'} gutterBottom>
-                      {sale.id}
+                      {sale.type_sale === '1' ? 'RP' : 'RE'}
                     </Typography>
                   </TableCell>
 
@@ -61,8 +66,9 @@ const SalesTable = ({ employeeSales }: SalesTableProps) => {
                       {sale.date_sale}
                     </Typography>
                   </TableCell>
+                 
 
-                  <TableCell align="right">
+                  {/* <TableCell align="right">
                     {handlePermissionExists('change_employee') && (
                       <Tooltip title="Editar Funcionário">
                         <IconButton>
@@ -82,7 +88,7 @@ const SalesTable = ({ employeeSales }: SalesTableProps) => {
                         </IconButton>
                       </Tooltip>
                     )}
-                  </TableCell>
+                  </TableCell> */}
                 </TableRow>
               ))}
             </TableBody>

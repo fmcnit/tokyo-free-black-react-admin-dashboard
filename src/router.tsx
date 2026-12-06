@@ -81,7 +81,7 @@ const routes: RouteObject[] = [
         element: <Status404 />
       },
       {
-        path: '/signin',
+        path: '/',
         element: <SignIn />
       },
       {

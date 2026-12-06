@@ -1,10 +1,11 @@
 import { Button, Container, FormControl, InputLabel, LinearProgress, MenuItem, Select, Snackbar, Stack, TextField } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router";
 import PageTitle from "src/components/PageTitle";
 import PageTitleWrapper from "src/components/PageTitleWrapper";
 import { PermissionsMidleware } from "src/middlewares/permissionMidleware";
+import { Employee } from "src/models/employee";
 import { useRequests } from "src/utils/request";
 
 
@@ -17,10 +18,11 @@ const AddSales = () => {
     const [typeSaleInput, setTypeSaleInput] = useState('');
     const [amountInstallationInput, setAmountInstallationInput] = useState(0);
     const [employee_idInput, setEmployee_idInput] = useState(0);
+    const [employeesOptions, setEmployeesOptions] = useState<Employee[]>([])
 
     const navigate = useNavigate()
 
-    const { addSale } = useRequests()
+    const { addSale, getEmployees } = useRequests()
 
     const handleAdd = async () =>{
         const [client, direct_commission, date_sale, type_sale, amount_installation, employee_id ] = [clientInput, directCommissionInput, dateSaleInput, typeSaleInput, amountInstallationInput, employee_idInput]
@@ -29,7 +31,7 @@ const AddSales = () => {
             setInfoMessage('Preencha todos os valores')
             return
         }
-        console.log({ client, direct_commission, date_sale, type_sale, amount_installation, employee_id })
+        
 
         setRequestLoading(true)
         const response = await addSale({ client, direct_commission, date_sale, type_sale, amount_installation, employee_id })
@@ -42,8 +44,15 @@ const AddSales = () => {
         navigate('/sales')
     }
 
+    const handleGetOptionsEmployees = async ()=>{
+        const response = await getEmployees()
+        if(!response.detail){
+          setEmployeesOptions(response.data.employees)
+        } 
+    }
+
     return (
-      <PermissionsMidleware codename="add_employee">
+      <PermissionsMidleware codename="add_sales">
         <Helmet>
           <title>Adicionar Vendas</title>
         </Helmet>
@@ -125,9 +134,13 @@ const AddSales = () => {
                 value={employee_idInput}
                 label="Funcionário"
                 onChange={(e) => setEmployee_idInput((e.target.value) as unknown as number)}
+                onOpen={()=>{handleGetOptionsEmployees()}}
               >
-                <MenuItem value={1}>John Doe</MenuItem>
-                <MenuItem value={2}>Jane Smith</MenuItem>
+                
+                {employeesOptions.length > 0 && employeesOptions.map((item) => (
+                    <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>
+                ))}
+              
               </Select>
             </FormControl>
 

@@ -99,12 +99,9 @@ function Logo() {
   const theme = useTheme();
 
   return (
-    <TooltipWrapper
-      title="Dashboard Sales Field"
-      arrow
-    >
-      <LogoWrapper to="/overview">
-        Logo Verisure
+    <TooltipWrapper title="Dashboard Sales Field" arrow>
+      <LogoWrapper to="/employees">
+        
       </LogoWrapper>
     </TooltipWrapper>
   );
