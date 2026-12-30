@@ -1,30 +1,27 @@
-import { EmployeeDetail } from "./employee";
+export type SaleStatus = 'finished' | 'cancelled';
+export type SaleType = 'RP' | 'RE';
 
 export type Sales = {
   id: number;
+  contract: string;
   client: string;
+  sale_amount: number;
+  commission_amount: number;
   date_sale: string;
-  type_sale: string;
+  type_sale: SaleType;
   amount_installation: number;
-  employee_id: EmployeeDetail["id"];
+  employee_id: number;
+  employee_registration: string;
+  status: SaleStatus;
 };
 
-export type SaleDetail = {
-  id: number;
-  client: string;
-  direct_commission: number;
-  date_sale: string;
-  type_sale: string;
-  amount_installation: number;
-  employee_id: EmployeeDetail;
-};
+export type SaleDetail = Sales;
+
 
 export type ApiGetSales = {
-    sales: Sales[]
-
-}
+  sales: Sales[];
+};
 
 export type ApiGetOneSale = {
-    sale: SaleDetail
-
-}
+  sale: SaleDetail;
+};

@@ -40,9 +40,9 @@ export const useApi = async <TypeDataResponse>(
         const error = e as AxiosError<ApiError>
 
         return {
-            data: null,
-            detail: error.response.data.detail || error.message
-        }
+          data: null,
+          detail: error.response?.data?.detail || error.message
+        };
     }
 }
 
