@@ -11,8 +11,15 @@ export const useDate = () => {
       return `${day}/${month}/${year} ${time}`;
     };
 
+    const formatDateSummary = (value: string) => {
+      const [year, month, day, time] = value.split('-');
+
+      return `${day}/${month}`;
+    };
+
     return {
         formatDateForApi,
-        formatApiDate
+        formatApiDate,
+        formatDateSummary
     }
 }

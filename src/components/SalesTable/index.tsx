@@ -1,39 +1,33 @@
-import { DeleteTwoTone } from "@mui/icons-material";
-import { Container, Card, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Typography, Tooltip, IconButton } from "@mui/material";
-import { useNavigate } from "react-router";
+
+import { Container, Card, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Typography, IconButton, Tooltip } from "@mui/material";
 import EditTwoToneIcon from '@mui/icons-material/EditTwoTone';
+import { useNavigate } from "react-router";
 import { Sales } from "src/models/sales";
 import { useAuth } from "src/utils/auth";
 import { useRequests } from "src/utils/request";
-import { useState } from "react";
 import { Employee, EmployeeDetail } from "src/models/employee";
+import { useDate } from "src/utils/formatData";
+import { DeleteTwoTone } from "@mui/icons-material";
 
 type SalesTableProps = {
   employeeSales: Sales[];
-  employeesData?: Employee[];
-  employee?: EmployeeDetail
-  refreshList: () => void;
+  
 };
 
+const SalesTable = ({ employeeSales }: SalesTableProps) => {
 
-const SalesTable = ({ employeeSales, employeesData, employee }: SalesTableProps) => {
-  
 
-  const { handlePermissionExists } = useAuth();
+  // const handleEditSales = (id: number) => {
+  //   navigate(`/sales/edit/${id}`);
+  // };
 
-  const { deleteSales, getEmployees } = useRequests();
+  // const handleDeleteSales = async (id: number) => {
+  //   await deleteSales(id);
+  //   window.location.reload();
+  // }
 
-  const navigate = useNavigate();
+  const { formatDateSummary } = useDate();
 
-  const handleEditSales = (id: number) => {
-    navigate(`/sales/edit/${id}`);
-  };
-
-  const handleDeleteSales = async (id: number) => {
-    await deleteSales(id);
-    
-  }
-  
   return (
     <Container maxWidth="lg">
       <Card>
@@ -41,6 +35,7 @@ const SalesTable = ({ employeeSales, employeesData, employee }: SalesTableProps)
           <Table>
             <TableHead>
               <TableRow>
+                <TableCell>Contrato</TableCell>
                 <TableCell>Cliente</TableCell>
                 <TableCell>Tipo</TableCell>
                 <TableCell>Data</TableCell>
@@ -51,44 +46,27 @@ const SalesTable = ({ employeeSales, employeesData, employee }: SalesTableProps)
                 <TableRow hover key={sale.id}>
                   <TableCell>
                     <Typography fontWeight={'bold'} gutterBottom>
-                      #{sale.client}
+                      # {sale.contract}
                     </Typography>
                   </TableCell>
 
                   <TableCell>
                     <Typography fontWeight={'bold'} gutterBottom>
-                      {sale.type_sale === '1' ? 'RP' : 'RE'}
+                      {sale.client}
                     </Typography>
                   </TableCell>
 
                   <TableCell>
                     <Typography fontWeight={'bold'} gutterBottom>
-                      {sale.date_sale}
+                      {sale.type_sale}
                     </Typography>
                   </TableCell>
-                 
 
-                  {/* <TableCell align="right">
-                    {handlePermissionExists('change_employee') && (
-                      <Tooltip title="Editar Funcionário">
-                        <IconButton>
-                          <EditTwoToneIcon
-                            onClick={() => handleEditSales(sale.id)}
-                          />
-                        </IconButton>
-                      </Tooltip>
-                    )}
-
-                    {handlePermissionExists('delete_employee') && (
-                      <Tooltip title="Demitir Funcionário" arrow>
-                        <IconButton color="error" size="small">
-                          <DeleteTwoTone
-                            onClick={() => handleDeleteSales(sale.id)}
-                          />
-                        </IconButton>
-                      </Tooltip>
-                    )}
-                  </TableCell> */}
+                  <TableCell>
+                    <Typography fontWeight={'bold'} gutterBottom>
+                      {formatDateSummary(sale.date_sale)}
+                    </Typography>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

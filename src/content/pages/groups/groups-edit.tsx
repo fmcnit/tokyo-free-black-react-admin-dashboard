@@ -90,7 +90,11 @@ const EditGroup = () => {
             message={infoMenssage}
         />
         
-        <Container maxWidth="lg">
+        <Container maxWidth="lg" sx={{
+            background: 'rgb(140, 12, 12, 0.9)',
+            padding: 3,
+            borderRadius: 2
+          }}>
             <Stack maxWidth={750} spacing={3}>
                 <TextField
                     fullWidth

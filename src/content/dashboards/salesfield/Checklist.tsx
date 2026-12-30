@@ -20,7 +20,6 @@ import AssignmentTwoToneIcon from '@mui/icons-material/AssignmentTwoTone';
 import AccountTreeTwoToneIcon from '@mui/icons-material/AccountTreeTwoTone';
 import BusinessCenterTwoToneIcon from '@mui/icons-material/BusinessCenterTwoTone';
 
-import { Task } from 'src/models/task';
 
 
 const TimelineWrapper = styled(Timeline)(
@@ -53,12 +52,7 @@ const CheckboxWrapper = styled(Checkbox)(
 `
 );
 
-type Props = {
-  taskList: Task[];
-  refreshList: () => void;
-};
-
-function Checklist({ taskList }: Props) {
+function Checklist() {
 
   return (
     <Box>
@@ -94,13 +88,7 @@ function Checklist({ taskList }: Props) {
               "Tasks Quick List"
             </Typography>
             <FormGroup>
-              {taskList.map((task) => (
-                <FormControlLabel
-                  key={task.id}
-                  control={<CheckboxWrapper color="primary" name={task.title} />}
-                  label={task.title}
-                />
-              ))}
+          
             </FormGroup>
           </TimelineContent>
         </TimelineItem>

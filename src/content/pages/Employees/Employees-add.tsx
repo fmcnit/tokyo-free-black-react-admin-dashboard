@@ -14,22 +14,27 @@ const AddEmployees = () => {
     const [nameInput, setNameInput] = useState('');
     const [emailInput, setEmailInput] = useState('');
     const [passwordInput, setPasswordInput] = useState('');
+    const [registrationInput, setRegistrationInput] = useState('');
+    const [date_initialInput, setDate_initialInput] = useState('');
+    console.log("state",typeof(date_initialInput), date_initialInput)
 
     const navigate = useNavigate()
 
     const { addEmployees } = useRequests()
 
     const handleAdd = async () =>{
-        const [name, email, password] = [nameInput, emailInput, passwordInput]
+        const [name, email, password, registration, date_initial] = [nameInput, emailInput, passwordInput, registrationInput, date_initialInput]
 
-        if(!name || !email || !password){
+        if(!name || !email || !password || !registration || !date_initial){
             setInfoMessage('Preencha todos os valores')
             return
         }
 
         setRequestLoading(true)
-        const response = await addEmployees({ name, email, password })
+        console.log({ name, email, password, registration, date_initial })
+        const response = await addEmployees({ name, email, password, registration, date_initial })
         setRequestLoading(false)
+        console.log("addResponse",response)
 
         if(response.detail){
             setInfoMessage(response.detail)
@@ -61,8 +66,21 @@ const AddEmployees = () => {
           message={infoMessage}
         />
 
-        <Container maxWidth="lg">
+        <Container
+          maxWidth="lg"
+          sx={{
+            background: 'rgb(140, 12, 12, 0.9)',
+            padding: 3,
+            borderRadius: 2
+          }}
+        >
           <Stack maxWidth={700} spacing={3}>
+            <TextField
+              fullWidth
+              label="Matrícula *"
+              value={registrationInput}
+              onChange={(e) => setRegistrationInput(e.target.value)}
+            />
             <TextField
               fullWidth
               label="Nome *"
@@ -74,6 +92,17 @@ const AddEmployees = () => {
               label="Email *"
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
+            />
+            <TextField
+              fullWidth
+              label="Data de Início *"
+              value={date_initialInput}
+              onChange={(e) => setDate_initialInput(e.target.value)}
+              InputLabelProps={{ shrink: true }}
+              inputProps={{
+                max: new Date().toLocaleDateString('en-CA')
+              }}
+              type="date"
             />
             <TextField
               fullWidth

@@ -20,16 +20,17 @@ import TeamOverview from './TeamOverview';
 import TasksAnalytics from './TasksAnalytics';
 import Performance from './Performance';
 import Projects from './Projects';
-import Checklist from './Checklist';
 import Profile from './Profile';
 import { useRequests } from 'src/utils/request';
 import { useParams } from 'react-router';
 import { Group } from 'src/models/groups';
 import SalesList from './SalesList';
-import { set } from 'date-fns';
-import { Sales } from 'src/models/sales';
+import { SaleDetail, Sales } from 'src/models/sales';
 import SalesTable from 'src/components/SalesTable';
-
+import { ApiGetTotalRewards, Campaigns, EmployeeCampaignReward } from 'src/models/Campaings';
+import EmployeeAmountTotalCard from 'src/components/EmployeeAmountTotalCard';
+import { ApiGetEmployeeRewardsDetail } from 'src/models/employee';
+import EmployeeCampaignPanel from './EmployeeCampaignCard';
 
 const TabsContainerWrapper = styled(Box)(
   ({ theme }) => `
@@ -114,18 +115,25 @@ const TabsContainerWrapper = styled(Box)(
 );
 
 
-
 function SalesField() {
   const theme = useTheme();
  
   const [currentTab, setCurrentTab] = useState<string>('analytics');
-  
-  const [employeeSales, setEmployeeSales] = useState<Sales[]>([]);
+
+  const [employeeId, setEmployeeId] = useState<number>(0);
+  const [employeeSales, setEmployeeSales] = useState<SaleDetail[]>([]);
   const [nameEmployee, setNameEmployee] = useState('');
   const [emailEmployee, setEmailEmployee] = useState('');
   const [groupsEmployee, setGroupsEmployee] = useState<Group[]>([]);
-  
-  const { getEmployeeByUserId, getSales } = useRequests();
+  const [registration, setRegistration] = useState('');
+
+  const [totalRewardsDetails, setTotalRewardsDetails] =
+    useState<ApiGetEmployeeRewardsDetail | null>(null);
+
+  const salesGoal = 6; // Define a goal for the number of sales
+
+  const { getEmployeeByUserId, getEmployeeCampaignRewardsDetail } =
+    useRequests();
 
   const { id: userId } = useParams()
 
@@ -135,28 +143,25 @@ function SalesField() {
     if (employeeData.detail) {
       return
     }  
-    
+    setEmployeeId(employeeData.data.id);
     setNameEmployee(employeeData.data.name);
     setEmailEmployee(employeeData.data.email);
+    setRegistration(employeeData.data.registration);
     setGroupsEmployee(employeeData.data.groups);
-
-    const idEmployee = employeeData.data.id;
-
-    const salesResponse = await getSales();
+    setEmployeeSales(employeeData.data.sales)
     
-    if(salesResponse.detail){
+    const campaignRewardsResponse = await getEmployeeCampaignRewardsDetail(employeeData.data.id);
+    
+    if(campaignRewardsResponse.detail){
       return
     }
-    const salesData = salesResponse.data.sales
-    console.log('salesData', salesData)
-
-    setEmployeeSales(salesData.filter((sale) => sale.employee_id === idEmployee));
-    
+    setTotalRewardsDetails(campaignRewardsResponse.data);
   }
-  
+
   useEffect(()=>{
     handleGetEmployeeSalesById()
   },[])
+  
 
   const tabs = [
     { value: 'analytics', label: 'Analise de Comissão' },
@@ -166,15 +171,30 @@ function SalesField() {
   const handleTabsChange = (_event: ChangeEvent<{}>, value: string): void => {
     setCurrentTab(value);
   };
-  
+
+  const handleSalesComissionAndInstallation = () => {
+    
+    if(employeeSales.length === 0){
+      return 0
+    }
+    const salesComission = employeeSales.reduce((total, sale) => total + sale.comission_amount, 0);
+    const installationComission = employeeSales.reduce((total, sale) => total + sale.amount_installation, 0);
+    return salesComission + installationComission;
+  }
+
+  const salesComissionAndInstallation = handleSalesComissionAndInstallation();
 
   return (
     <>
       <Helmet>
-        <title>Tasks Dashboard</title>
+        <title>Especialista Dashboard</title>
       </Helmet>
       <PageTitleWrapper>
-        <PageHeader name={nameEmployee} email={emailEmployee} />
+        <PageHeader
+          name={nameEmployee}
+          email={emailEmployee}
+          registration={registration}
+        />
       </PageTitleWrapper>
       <Container maxWidth="lg">
         <TabsContainerWrapper>
@@ -205,9 +225,15 @@ function SalesField() {
                   <Box p={4}>
                     <TeamOverview
                       name={nameEmployee}
-                      email={emailEmployee}
                       group={groupsEmployee}
-                    />
+                      salesGoal={salesGoal}
+                      salesDone={employeeSales.length}
+                    >
+                      <EmployeeAmountTotalCard
+                        total_rewards={totalRewardsDetails?.total_rewards || 0}
+                        salesComissionAndInstallation={salesComissionAndInstallation}
+                      />
+                    </TeamOverview>
                   </Box>
                 </Grid>
                 <Grid item xs={12}>
@@ -220,14 +246,25 @@ function SalesField() {
                   >
                     <Grid container spacing={4}>
                       <Grid item xs={12} sm={6} md={8}>
-                        <TasksAnalytics />
+                        <TasksAnalytics salesData={employeeSales} />
                       </Grid>
                       <Grid item xs={12} sm={6} md={4}>
-                        <Performance totalSales={employeeSales} />
+                        <Performance
+                          totalSales={employeeSales}
+                          salesGoal={salesGoal}
+                        />
                       </Grid>
+                      
+                      
                     </Grid>
                   </Box>
-                  <Divider />
+                </Grid>
+                <Grid item xs={12} padding={1}>
+                  {totalRewardsDetails && (
+                        <EmployeeCampaignPanel
+                          rewardsDetails={totalRewardsDetails}
+                        />
+                      )}
                 </Grid>
                 <Grid item xs={12}>
                   <Box p={4}>
@@ -273,10 +310,7 @@ function SalesField() {
               <Grid item xs={12}>
                 <Box p={4}>
                   <SalesList>
-                    <SalesTable
-                      employeeSales={employeeSales}
-                      refreshList={handleGetEmployeeSalesById}
-                    />
+                    <SalesTable employeeSales={employeeSales} />
                   </SalesList>
                 </Box>
               </Grid>

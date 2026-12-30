@@ -93,7 +93,11 @@ const EditEmployees = () => {
           message={infoMessage}
         />
 
-        <Container maxWidth="lg">
+        <Container maxWidth="lg" sx={{
+            background: 'rgb(140, 12, 12, 0.9)',
+            padding: 3,
+            borderRadius: 2
+          }}>
           <Stack maxWidth={700} spacing={3}>
             <TextField
               fullWidth
@@ -108,7 +112,7 @@ const EditEmployees = () => {
               onChange={e => setEmailInput(e.target.value)}
             />
 
-            {groupsData.length >= 1 &&
+            {groupsData.length >= 0 &&
               <Autocomplete
                 multiple
                 options={groupsData}

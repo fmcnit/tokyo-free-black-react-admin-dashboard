@@ -23,10 +23,12 @@ const PageTitle: FC<PageTitleProps> = ({
       {...rest}
     >
       <Grid item>
-        <Typography variant="h3" component="h3" gutterBottom>
+        <Typography variant="h3" component="h3" gutterBottom sx={{ color: "rgb(140, 12, 12, 0.9)" }}>
           {heading}
         </Typography>
-        <Typography variant="subtitle2">{subHeading}</Typography>
+        <Typography variant="subtitle2" sx={{ color: "rgb(140, 12, 12, 0.9)" }}>
+          {subHeading}
+        </Typography>
       </Grid>
 
       {docs != "" &&

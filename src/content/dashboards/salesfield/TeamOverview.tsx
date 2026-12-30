@@ -31,15 +31,17 @@ const LinearProgressWrapper = styled(LinearProgress)(
 
 type PropsTeam = {
   name: string;
-  email: string;
   group: Group[]
+  salesGoal: number;
+  salesDone: number;
+  children: React.ReactNode;
 };
 
-function TeamOverview( employee: PropsTeam ) {
+function TeamOverview( { name, group, salesGoal, salesDone, children }: PropsTeam ) {
 
   return (
-    <Grid container spacing={4}>
-      <Grid item xs={12} md={4}>
+    <Grid container spacing={4} justifyContent={"space-between"} >
+      <Grid item  xs={12} md={4}>
         <Box>
           <Box display="flex" alignItems="center" pb={3}>
             <Box
@@ -48,24 +50,29 @@ function TeamOverview( employee: PropsTeam ) {
               }}
             >
               <Typography variant="h4" noWrap gutterBottom>
-                {employee.name}
+                {name}
               </Typography>
               <Typography variant="subtitle2" noWrap>
-                {employee.group.map((group) => group.name).join(', ')}
+                {group.map((group) => group.name).join(', ')}
               </Typography>
             </Box>
           </Box>
 
           <Typography variant="subtitle2" gutterBottom>
-            <Text color="black">4</Text> de <Text color="black">6</Text>{' '}
+            <Text color="black">{salesDone}</Text> de <Text color="black">{salesGoal}</Text>{' '}
             Vendas Feitas
           </Typography>
           <LinearProgressWrapper
-            value={65}
-            color="primary"
+            value={(salesDone / salesGoal) * 100 || 0}
+            color="secondary"
             variant="determinate"
           />
+          
         </Box>
+
+      </Grid>
+      <Grid pl={2} container xs={1} md={8}>
+        {children}
       </Grid>
     </Grid>
   );

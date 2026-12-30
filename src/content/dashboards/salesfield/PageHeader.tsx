@@ -2,6 +2,7 @@ import {
   Typography,
   Button,
   Box,
+  Card,
   alpha,
   lighten,
   Avatar,
@@ -9,6 +10,8 @@ import {
 } from '@mui/material';
 import DocumentScannerTwoToneIcon from '@mui/icons-material/DocumentScannerTwoTone';
 import AddAlertTwoToneIcon from '@mui/icons-material/AddAlertTwoTone';
+
+import { NavLink as RouterLink } from 'react-router-dom';
 
 const AvatarPageTitle = styled(Avatar)(
   ({ theme }) => `
@@ -37,6 +40,8 @@ const AvatarPageTitle = styled(Avatar)(
 type Props ={
   name: string
   email: string
+  registration: string
+  children?: React.ReactNode
 }
 
 function PageHeader( employee : Props ) {
@@ -49,21 +54,37 @@ function PageHeader( employee : Props ) {
       justifyContent="space-between"
     >
       <Box display="flex" alignItems="center">
-        <AvatarPageTitle variant="rounded">
-          <AddAlertTwoToneIcon fontSize="large" />
+        <AvatarPageTitle variant="rounded" sx={{ background: '#8C0C0C' }}>
+          <Card
+            component="img"
+            src="../icon-192x192.png"
+            sx={{ width: '80%' }}
+          />
         </AvatarPageTitle>
         <Box>
-          <Typography variant="h3" component="h3" gutterBottom>
+          <Typography variant="h3" component="h3" color="#8C0C0C" gutterBottom>
             Olá, {employee.name}!
           </Typography>
-          <Typography variant="subtitle1" component="p" gutterBottom>
-            {employee.email}
+        
+          <Typography
+            variant="subtitle1"
+            component="p"
+            color="#8C0C0C"
+            gutterBottom
+          >
+            Matricula: {employee.registration}
           </Typography>
         </Box>
       </Box>
       <Box mt={{ xs: 3, md: 0 }}>
-        <Button variant="contained" startIcon={<DocumentScannerTwoToneIcon />}>
-          Export
+        <Button
+          variant="contained"
+          startIcon={<DocumentScannerTwoToneIcon />}
+          component={RouterLink}
+          to="/sales-add"
+          sx={{ mr: 1, background: '#8C0C0C', color: '#ffff' }}
+        >
+          Cadastrar Nova Venda
         </Button>
       </Box>
     </Box>

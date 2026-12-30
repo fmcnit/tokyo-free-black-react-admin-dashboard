@@ -48,10 +48,10 @@ const EmployeesTable = ({ employeesList, refreshList }: Props) => {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>ID</TableCell>
+                <TableCell>Matricula</TableCell>
                 <TableCell>Nome</TableCell>
                 <TableCell>Email</TableCell>
-                
+
                 <TableCell align="right">Ações</TableCell>
               </TableRow>
             </TableHead>
@@ -60,7 +60,7 @@ const EmployeesTable = ({ employeesList, refreshList }: Props) => {
                 <TableRow hover key={employee.id}>
                   <TableCell>
                     <Typography fontWeight={'bold'} gutterBottom>
-                      #{employee.id}
+                      {employee.registration}
                     </Typography>
                   </TableCell>
 

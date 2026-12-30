@@ -96,7 +96,7 @@ function Profile(employee: PropsProfile) {
             primaryTypographyProps={{ variant: 'subtitle2' }}
           />
           <Typography variant="subtitle2" color="text.primary">
-            22 January 2021
+            {employee.email}
           </Typography>
         </ListItem>
         <Divider component="li" />
@@ -110,7 +110,7 @@ function Profile(employee: PropsProfile) {
             primaryTypographyProps={{ variant: 'subtitle2' }}
           />
           <Typography variant="subtitle2" color="text.primary">
-            Google Inc.
+            Verisure Brasil
           </Typography>
         </ListItem>
         <Divider component="li" />

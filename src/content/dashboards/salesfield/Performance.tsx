@@ -62,22 +62,22 @@ const LinearProgressWrapper = styled(LinearProgress)(
 
 type PerformanceProps = {
   totalSales: Sales[];
-  
+  salesGoal: number;
 };
 
-function Performance({ totalSales }: PerformanceProps) {
+function Performance({ totalSales, salesGoal }: PerformanceProps) {
   const theme = useTheme();
 
   const goalRp = 2; // Define a goal for the number of sales
-  const goalsales = 6
-  const salesRP = totalSales.filter((sale) => sale.type_sale === '1').length
+  const salesRP = totalSales.filter((sale) => sale.type_sale === 'RP').length
 
-  const salesPerformance = totalSales.length / goalsales * 100;
+  const salesPerformance = totalSales.length / salesGoal * 100;
   
   return (
     <RootWrapper
       sx={{
-        p: 2
+        p: 2,
+        background: "#ffff",
       }}
     >
       <Typography
@@ -101,7 +101,7 @@ function Performance({ totalSales }: PerformanceProps) {
           }}
           alignItems="center"
         >
-          {totalSales.length >= goalsales ? (
+          {totalSales.length >= salesGoal ? (
             <AvatarSuccess
               sx={{
                 mr: 2,
@@ -125,7 +125,7 @@ function Performance({ totalSales }: PerformanceProps) {
           <Box>
             <Typography variant="h1">{totalSales.length}</Typography>
             <TypographySecondary variant="subtitle2" noWrap>
-              Vendas Totais - Meta {goalsales}
+              Vendas Totais - Meta {salesGoal}
             </TypographySecondary>
           </Box>
         </Box>

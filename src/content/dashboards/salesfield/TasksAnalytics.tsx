@@ -1,17 +1,20 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Button,
   Box,
+  Chip,
   Menu,
-  alpha,
   MenuItem,
   Typography,
   styled,
-  useTheme
+  useTheme,
+  ToggleButton,
+  ToggleButtonGroup
 } from '@mui/material';
 import ExpandMoreTwoToneIcon from '@mui/icons-material/ExpandMoreTwoTone';
 import Chart from 'react-apexcharts';
-import type { ApexOptions } from 'apexcharts';
+import { Sales } from 'src/models/sales';
+import { ApexOptions } from 'apexcharts';
 
 const DotPrimaryLight = styled('span')(
   ({ theme }) => `
@@ -35,141 +38,165 @@ const DotPrimary = styled('span')(
 `
 );
 
-function TasksAnalytics() {
+type Props = {
+  salesData: Sales[];
+}
+
+function TasksAnalytics( { salesData }: Props ) {
   const theme = useTheme();
-
-  const chartOptions: ApexOptions = {
-    chart: {
-      background: 'transparent',
-      type: 'bar',
-      toolbar: {
-        show: false
-      },
-      zoom: {
-        enabled: false
-      }
-    },
-    plotOptions: {
-      bar: {
-        horizontal: false,
-        borderRadius: 6,
-        columnWidth: '35%'
-      }
-    },
-    colors: [theme.colors.primary.main, alpha(theme.colors.primary.main, 0.5)],
-    dataLabels: {
-      enabled: false
-    },
-    fill: {
-      opacity: 1
-    },
-    theme: {
-      mode: theme.palette.mode
-    },
-    stroke: {
-      show: true,
-      width: 3,
-      colors: ['transparent']
-    },
-    legend: {
-      show: false
-    },
-    labels: [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec'
-    ],
-    grid: {
-      strokeDashArray: 5,
-      borderColor: theme.palette.divider
-    },
-    xaxis: {
-      axisBorder: {
-        show: false
-      },
-      axisTicks: {
-        show: false
-      },
-      labels: {
-        style: {
-          colors: theme.palette.text.secondary
-        }
-      }
-    },
-    yaxis: {
-      tickAmount: 6,
-      axisBorder: {
-        show: false
-      },
-      axisTicks: {
-        show: false
-      },
-      labels: {
-        style: {
-          colors: theme.palette.text.secondary
-        }
-      }
-    },
-    tooltip: {
-      x: {
-        show: false
-      },
-      marker: {
-        show: false
-      },
-      y: {
-        formatter: function (val) {
-          return '$ ' + val + 'k';
-        }
-      },
-      theme: 'dark'
-    }
-  };
-
-  const chartData = [
-    {
-      name: 'Income',
-      data: [28, 47, 41, 34, 69, 91, 49, 82, 52, 72, 32, 99]
-    },
-    {
-      name: 'Expenses',
-      data: [38, 85, 64, 40, 97, 82, 58, 42, 55, 46, 57, 70]
-    }
-  ];
+  
+  const monthlyGoal = 6;
 
   const periods = [
     {
       value: 'today',
-      text: 'Primeira Quinzena'
+      text: 'Primeira Quinzena',
     },
-    {
-      value: 'yesterday',
-      text: 'Segunda Quinzena'
-    },
+    // {
+    //   value: 'yesterday',
+    //   text: 'Segunda Quinzena'
+    // },
     {
       value: 'last_month',
-      text: 'Mes Atual'
+      text: 'Mes Atual',
     },
+    // {
+    //   value: 'last_year',
+    //   text: 'Semana'
+    // }
+  ];
+  
+  const actionRef1 = useRef<any>(null);
+  const [openPeriod, setOpenMenuPeriod] = useState<boolean>(false);
+  const [period, setPeriod] = useState('Primeira Quinzena');
+
+
+  const daysInPeriod = period === 'Mes Atual' ? 28 : 14;
+
+  // Agrupa as vendas por dia
+  const salesByDay = salesData.reduce<Record<number, number>>((acc, sale) => {
+    const day = new Date(sale.date_sale).getDate();
+
+    // Considera somente os dias do período selecionado
+    if (day <= daysInPeriod) {
+      acc[day] = (acc[day] || 0) + 1;
+    }
+
+    return acc;
+  }, {});
+
+  // Gera os dados acumulados
+  const periodSales = (() => {
+    let accumulated = 0;
+
+    return Array.from({ length: daysInPeriod }, (_, index) => {
+      const day = index + 1;
+
+      accumulated += salesByDay[day] || 0;
+
+      return {
+        x: String(day).padStart(2, '0'),
+        y: accumulated
+      };
+    });
+  })();
+
+  const goal = period === 'Mes Atual' ? monthlyGoal : monthlyGoal / 2;
+
+  const totalVendas = periodSales.length
+    ? periodSales[periodSales.length - 1].y
+    : 0;
+
+  const statusMeta =
+    totalVendas < goal
+      ? 'Abaixo da meta'
+      : totalVendas === goal
+      ? 'Meta atingida'
+      : 'Meta superada';
+
+  const corStatus =
+    totalVendas < goal
+      ? 'red'
+      : totalVendas === goal
+      ? '#16a34a'
+      : '#3b82f6';
+
+  const options: ApexOptions = {
+    chart: {
+      type: 'line',
+      toolbar: { show: false }
+    },
+    stroke: {
+      curve: 'smooth',
+      width: 6
+    },
+    colors: [corStatus],
+    xaxis: {
+      type: 'category',
+      categories: periodSales.map((item) => item.x),
+      labels: {
+        style: {
+          colors: 'white'
+        }
+      },
+      title: {
+        text: 'Dias do mês',
+        style: {
+          color: 'white'
+        }
+      }
+    },
+    yaxis: {
+      min: 0,
+      max: Math.max(goal, ...periodSales.map((item) => item.y)),
+      tickAmount: Math.max(goal, ...periodSales.map((item) => item.y)),
+      forceNiceScale: false,
+      labels: {
+        style: {
+          colors: 'white'
+        },
+        formatter: (value) => Math.round(value).toString()
+      },
+      title: {
+        text: 'Quantidade de vendas',
+        style: {
+          color: 'white'
+        }
+      }
+    },
+    tooltip: {
+      shared: true,
+      intersect: false
+    },
+    legend: {
+      position: 'bottom'
+    },
+
+    annotations: {
+      yaxis: [
+        {
+          y: goal,
+          borderColor: '#16a34a',
+          strokeDashArray: 5,
+          label: {
+            text: `Meta: ${goal} vendas`,
+            style: {
+              color: 'black',
+              background: '#ffff'
+            }
+          }
+        }
+      ]
+    }
+  };
+
+  const series = [
     {
-      value: 'last_year',
-      text: 'Semana'
+      name: 'Vendas Totais',
+      data: periodSales
     }
   ];
-
-  const actionRef1 = useRef<any>(null);
   
-  const [openPeriod, setOpenMenuPeriod] = useState<boolean>(false);
-  const [period, setPeriod] = useState<string>(periods[3].text);
-
   return (
     <Box>
       <Box
@@ -178,7 +205,7 @@ function TasksAnalytics() {
         alignItems="center"
         justifyContent="space-between"
       >
-        <Typography variant="h4">Tasks Analytics</Typography>
+        <Typography variant="h4">Análise de Vendas</Typography>
         <Button
           size="small"
           variant="contained"
@@ -189,6 +216,29 @@ function TasksAnalytics() {
         >
           {period}
         </Button>
+      </Box>
+
+      <Chart
+        options={options}
+        series={series}
+        type="line"
+        height={350}
+        width="100%"
+      />
+      <Box
+        display="flex"
+        alignItems={'center'}
+        justifyContent={'space-between'}
+      >
+        <Chip
+          label={`${statusMeta} - ${totalVendas}/${goal} vendas`}
+          sx={{
+            backgroundColor: corStatus,
+            color: '#fff',
+            fontWeight: 'bold'
+          }}
+        />
+
         <Menu
           disableScrollLock
           anchorEl={actionRef1.current}
@@ -216,37 +266,6 @@ function TasksAnalytics() {
           ))}
         </Menu>
       </Box>
-      <Box display="flex" alignItems="center" pb={2}>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            mr: 2
-          }}
-        >
-          <DotPrimary />
-          Vendas Totais
-        </Typography>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{
-            display: 'flex',
-            alignItems: 'center'
-          }}
-        >
-          <DotPrimaryLight />
-          Vendas RP
-        </Typography>
-      </Box>
-      <Chart
-        options={chartOptions}
-        series={chartData}
-        type="bar"
-        height={270}
-      />
     </Box>
   );
 }

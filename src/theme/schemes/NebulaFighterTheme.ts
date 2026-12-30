@@ -2,15 +2,15 @@ import { alpha, createTheme, darken } from '@mui/material';
 import '@mui/lab/themeAugmentation';
 
 const themeColors = {
-  primary: '#8C7CF0',
+  primary: '#ffffff',
   secondary: '#9EA4C1',
   success: '#57CA22',
   warning: '#FFA319',
   error: '#FF1943',
   info: '#33C2FF',
-  black: '#CBCCD2',
-  white: '#111633',
-  primaryAlt: '#111633',
+  black: '#ffff',
+  white: 'rgb(140, 12, 12, 0.9)',
+  primaryAlt: 'rgb(140, 12, 12, 0.9)',
   trueWhite: '#ffffff'
 };
 
@@ -50,7 +50,7 @@ const colors = {
   },
   layout: {
     general: {
-      bodyBg: '#ff'
+      bodyBg: '#ffffff'
     },
     sidebar: {
       background: themeColors.primaryAlt,
@@ -229,7 +229,7 @@ export const NebulaFighterTheme = createTheme({
   },
   sidebar: {
     background: colors.layout.sidebar.background,
-    textColor: colors.layout.sidebar.textColor,
+    textColor: 'rgb(140, 12, 12, 0.9)',
     dividerBg: colors.layout.sidebar.dividerBg,
     menuItemColor: colors.layout.sidebar.menuItemColor,
     menuItemColorActive: colors.layout.sidebar.menuItemColorActive,

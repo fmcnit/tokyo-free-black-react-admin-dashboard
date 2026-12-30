@@ -46,7 +46,7 @@ const SalesPage = ()=>{
     },[])
 
     return (
-        <PermissionsMidleware codename="view_sales">
+        <PermissionsMidleware codename="view_sale">
             <Helmet>
                 <title>Vendas</title>
             </Helmet>
@@ -55,16 +55,13 @@ const SalesPage = ()=>{
                     heading="Vendas"
                     subHeading="Consulte todas as suas vendas"
                 />
+                
             </PageTitleWrapper>
 
             <Container maxWidth="xl">
                 <SalesTable 
-                    employeeSales={employeeSales}
-                    employeesData={employeeData}
-                    refreshList={handleGetSales}
-                                    
+                    employeeSales={employeeSales}     
                 />
-
             </Container>
         </PermissionsMidleware>
     )

@@ -66,48 +66,51 @@ const AddGroup = () => {
       </Helmet>
       {requestLoading && <LinearProgress sx={{ height: 2 }} color="primary" />}
 
-        <PageTitleWrapper>
-            <PageTitle
-                heading='Adicionar cargo'
-                subHeading='Adicione um cargo e defina nome, permissões e etc'
-            />
-        </PageTitleWrapper>
-
-        <Snackbar 
-            open={infoMenssage != ''}
-            onClose= {()=> setInfoMessage('')}
-            anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-            message={infoMenssage}
+      <PageTitleWrapper>
+        <PageTitle
+          heading="Adicionar cargo"
+          subHeading="Adicione um cargo e defina nome, permissões e etc"
         />
-        
-        <Container maxWidth="lg">
-            <Stack maxWidth={750} spacing={3}>
-                <TextField
-                    fullWidth
-                    label="Nome *"
-                    value={nameInput}
-                    onChange={e => setNameInput(e.target.value)}
-                />
-            
+      </PageTitleWrapper>
 
-                <PermissionsList
-                    permissionsData={permissionsdata}
-                    selectedPermissions={selectedPermissions}
-                    setSelectedPermissions={setSelectedPermissions}
-                />
+      <Snackbar
+        open={infoMenssage != ''}
+        onClose={() => setInfoMessage('')}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        message={infoMenssage}
+      />
 
-                <Button
-                    variant='outlined'
-                    sx={{width: 90, my: 3}}
-                    onClick={requestLoading ? () => null : handleAdd}
-                >
-                    Adicionar
-                </Button>
-            </Stack>
-        </Container>
+      <Container
+        maxWidth="lg"
+        sx={{
+          background: 'rgb(140, 12, 12, 0.9)',
+          padding: 3,
+          borderRadius: 2
+        }}
+      >
+        <Stack maxWidth={750} spacing={3}>
+          <TextField
+            fullWidth
+            label="Nome *"
+            value={nameInput}
+            onChange={(e) => setNameInput(e.target.value)}
+          />
 
-        
+          <PermissionsList
+            permissionsData={permissionsdata}
+            selectedPermissions={selectedPermissions}
+            setSelectedPermissions={setSelectedPermissions}
+          />
 
+          <Button
+            variant="outlined"
+            sx={{ width: 90, my: 3 }}
+            onClick={requestLoading ? () => null : handleAdd}
+          >
+            Adicionar
+          </Button>
+        </Stack>
+      </Container>
     </PermissionsMidleware>
   );
 };

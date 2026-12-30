@@ -7,18 +7,15 @@ import {
   Button,
   Card,
   Snackbar,
-  Typography
+  Typography,
 } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 
 import MuiAlert from '@mui/material/Alert';
 
 import { useAuth } from 'src/utils/auth';
 import { useNavigate } from 'react-router';
-import { useRequests } from 'src/utils/request';
-import { Employee, EmployeeDetail } from 'src/models/employee';
-import { User } from 'src/models/auth';
 
 const MainContent = styled(Box)(
   () => `
@@ -41,7 +38,6 @@ const SignIn = () => {
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
 
-  const { getOneEmployees } = useRequests()
   const { handleSignIn } = useAuth();
 
   const handleSignInBtn = async () => {
@@ -56,7 +52,6 @@ const SignIn = () => {
         setSnackBarMessage('Email ou senha incorretos')
         return
     }
-    
 
     if(requestSignIn.data.user.is_owner){
       navigate("/employees")
@@ -66,7 +61,6 @@ const SignIn = () => {
       navigate(`/dashboards/${userId}`);
     }
 
-    
   }  
   return (
     <>
@@ -84,11 +78,19 @@ const SignIn = () => {
         </MuiAlert>
       </Snackbar>
 
-      <MainContent>
-        <Container maxWidth="sm">
-          <Typography variant="h2" textAlign={'center'} color={'red'}>
-            DASHBOARD SALES VERISURE
-          </Typography>
+      <MainContent sx={{ flex: 1, alignItems: 'center', justifyContent: 'center', mt:0 }}>
+        <Container maxWidth="sm" sx={{ textAlign: 'center'}}>
+          <Card sx={{ textAlign: 'center', p: 2, backgroundColor: '#ffff', boxShadow: 'none' }}>
+            <Card
+              component="img" 
+              src="icon-192x192.png"
+              sx={{ width: '20%', backgroundColor: '#ffff', boxShadow: 'none'}}
+            />
+
+            <Typography variant="h2" textAlign={'center'} color={'red'}>
+              Dashboard Especi.IA.lista
+            </Typography>
+          </Card>
           <Card sx={{ textAlign: 'center', mt: 3, p: 4 }}>
             <Stack spacing={3}>
               <TextField
@@ -107,7 +109,7 @@ const SignIn = () => {
                 autoComplete="new-password"
               />
 
-              <Button variant="outlined" onClick={handleSignInBtn}>
+              <Button variant="contained" onClick={handleSignInBtn} >
                 Entrar
               </Button>
             </Stack>
@@ -119,7 +121,4 @@ const SignIn = () => {
 };
 
 export default SignIn;
-function getUser() {
-  throw new Error('Function not implemented.');
-}
 

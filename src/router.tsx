@@ -1,5 +1,4 @@
 import { Suspense, lazy } from 'react';
-import { Navigate } from 'react-router-dom';
 import { RouteObject } from 'react-router';
 
 import SidebarLayout from 'src/layouts/SidebarLayout';
@@ -41,16 +40,6 @@ const EditEmployees = Loader(
   lazy(() => import('src/content/pages/Employees/Employees-edit'))
 );
 
-// Tasks
-const Tasks = Loader(
-  lazy(() => import('src/content/pages/Tasks/Tasks'))
-);
-const TasksAdd = Loader(
-  lazy(() => import('src/content/pages/Tasks/Tasks-add'))
-);
-const TasksEdit = Loader(
-  lazy(() => import('src/content/pages/Tasks/Tasks-edit'))
-);
 
 //Sales
 const SalesField = Loader(
@@ -60,6 +49,21 @@ const SalesPage = Loader(
   lazy(() => import('src/content/pages/Sales/Sales'))
 );
 const AddSales = Loader(lazy(() => import('src/content/pages/Sales/Sales-add')));
+
+//Campaigns
+const Campaigns = Loader(
+  lazy(() => import('src/content/pages/Campaigns/Campaigns'))
+);
+const AddCampaigns = Loader(
+  lazy(() => import('src/content/pages/Campaigns/Campaigns-add'))
+);
+// Importer
+
+const ImportSales = Loader(
+  lazy(() => import('src/content/pages/Datacenter/ImportSales'))
+);
+
+
 // Status
 
 const Status404 = Loader(
@@ -120,25 +124,6 @@ const routes: RouteObject[] = [
           }
         ]
       },
-
-      {
-        path: '',
-        element: <SidebarLayout />,
-        children: [
-          {
-            path: 'tasks',
-            element: <Tasks />
-          },
-          {
-            path: 'tasks-add',
-            element: <TasksAdd />
-          },
-          {
-            path: 'tasks-edit',
-            element: <TasksEdit />
-          }
-        ]
-      },
       {
         path: '',
         element: <SidebarLayout />,
@@ -150,6 +135,30 @@ const routes: RouteObject[] = [
           {
             path: 'sales-add',
             element: <AddSales />
+          }
+        ]
+      },
+      {
+        path: '',
+        element: <SidebarLayout />,
+        children: [
+          {
+            path: 'campaigns',
+            element: <Campaigns />
+          },
+          {
+            path: 'campaigns-add',
+            element: <AddCampaigns />
+          }
+        ]
+      },
+      {
+        path: '',
+        element: <SidebarLayout />,
+        children: [
+          {
+            path: 'import-sales',
+            element: <ImportSales />
           }
         ]
       }
