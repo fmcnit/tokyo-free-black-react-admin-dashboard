@@ -71,7 +71,8 @@ function Performance({ totalSales, salesGoal }: PerformanceProps) {
   const goalRp = 2; // Define a goal for the number of sales
   const salesRP = totalSales.filter((sale) => sale.type_sale === 'RP').length
 
-  const salesPerformance = totalSales.length / salesGoal * 100;
+  const salesPerformance =
+    salesGoal > 0 ? Math.min((totalSales.length / salesGoal) * 100, 100) : 0;
   
   return (
     <RootWrapper

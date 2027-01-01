@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Button,
   Box,
@@ -6,120 +6,117 @@ import {
   Menu,
   MenuItem,
   Typography,
-  styled,
-  useTheme,
   ToggleButton,
-  ToggleButtonGroup
+  ToggleButtonGroup,
+  useTheme
 } from '@mui/material';
 import ExpandMoreTwoToneIcon from '@mui/icons-material/ExpandMoreTwoTone';
 import Chart from 'react-apexcharts';
-import { Sales } from 'src/models/sales';
+import { SaleDetail } from 'src/models/sales';
+import {
+  CommercialPeriod
+} from 'src/models/Campaings';
 import { ApexOptions } from 'apexcharts';
 
-const DotPrimaryLight = styled('span')(
-  ({ theme }) => `
-    border-radius: 22px;
-    background: ${theme.colors.primary.lighter};
-    width: ${theme.spacing(1.5)};
-    height: ${theme.spacing(1.5)};
-    display: inline-block;
-    margin-right: ${theme.spacing(0.5)};
-`
-);
-
-const DotPrimary = styled('span')(
-  ({ theme }) => `
-    border-radius: 22px;
-    background: ${theme.colors.primary.main};
-    width: ${theme.spacing(1.5)};
-    height: ${theme.spacing(1.5)};
-    display: inline-block;
-    margin-right: ${theme.spacing(0.5)};
-`
-);
-
 type Props = {
-  salesData: Sales[];
-}
+  salesData: SaleDetail[];
+  commercialPeriods: CommercialPeriod[];
+  commercialPeriod: CommercialPeriod | null;
+  setCommercialPeriod: (period: CommercialPeriod) => void;
+};
 
-function TasksAnalytics( { salesData }: Props ) {
-  const theme = useTheme();
-  
+function TasksAnalytics({
+  salesData,
+  commercialPeriods,
+  commercialPeriod,
+  setCommercialPeriod
+}: Props) {
+
   const monthlyGoal = 6;
 
-  const periods = [
-    {
-      value: 'today',
-      text: 'Primeira Quinzena',
-    },
-    // {
-    //   value: 'yesterday',
-    //   text: 'Segunda Quinzena'
-    // },
-    {
-      value: 'last_month',
-      text: 'Mes Atual',
-    },
-    // {
-    //   value: 'last_year',
-    //   text: 'Semana'
-    // }
-  ];
-  
-  const actionRef1 = useRef<any>(null);
-  const [openPeriod, setOpenMenuPeriod] = useState<boolean>(false);
-  const [period, setPeriod] = useState('Primeira Quinzena');
+  const theme = useTheme();
 
+  const actionRef1 = useRef<HTMLButtonElement>(null);
 
-  const daysInPeriod = period === 'Mes Atual' ? 28 : 14;
+  const [openPeriod, setOpenMenuPeriod] = useState(false);
+  const [viewMode, setViewMode] = useState<'fortnight' | 'full'>('full');
 
-  // Agrupa as vendas por dia
-  const salesByDay = salesData.reduce<Record<number, number>>((acc, sale) => {
-    const day = new Date(sale.date_sale).getDate();
+  // Agrupa as vendas pela data completa
+  const salesByDay = useMemo(() => {
+    if (!commercialPeriod) return {};
 
-    // Considera somente os dias do período selecionado
-    if (day <= daysInPeriod) {
-      acc[day] = (acc[day] || 0) + 1;
-    }
+    return salesData.reduce<Record<string, number>>((acc, sale) => {
+      const dateKey = sale.date_sale.slice(0, 10);
 
-    return acc;
-  }, {});
+      if (
+        dateKey >= commercialPeriod.start_date &&
+        dateKey <= commercialPeriod.end_date
+      ) {
+        acc[dateKey] = (acc[dateKey] || 0) + 1;
+      }
 
-  // Gera os dados acumulados
-  const periodSales = (() => {
+      return acc;
+    }, {});
+  }, [salesData, commercialPeriod]);
+
+  // Gera todos os dias do período comercial
+  const periodSales = useMemo(() => {
+    if (!commercialPeriod) return [];
+
     let accumulated = 0;
 
-    return Array.from({ length: daysInPeriod }, (_, index) => {
-      const day = index + 1;
+    const [startYear, startMonth, startDay] = commercialPeriod.start_date
+      .split('-')
+      .map(Number);
 
-      accumulated += salesByDay[day] || 0;
+    const [endYear, endMonth, endDay] = commercialPeriod.end_date
+      .split('-')
+      .map(Number);
+
+    const start = Date.UTC(startYear, startMonth - 1, startDay);
+    const end = Date.UTC(endYear, endMonth - 1, endDay);
+
+    const commercialPeriodDays = Math.floor((end - start) / 86400000) + 1;
+
+    const totalDays =
+      viewMode === 'fortnight'
+        ? Math.min(14, commercialPeriodDays)
+        : commercialPeriodDays;
+
+    return Array.from({ length: totalDays }, (_, index) => {
+      const currentDate = new Date(start + index * 86400000);
+
+      const year = currentDate.getUTCFullYear();
+      const month = String(currentDate.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(currentDate.getUTCDate()).padStart(2, '0');
+
+      const dateKey = `${year}-${month}-${day}`;
+
+      accumulated += salesByDay[dateKey] || 0;
 
       return {
-        x: String(day).padStart(2, '0'),
+        x: `${day}/${month}`,
         y: accumulated
       };
     });
-  })();
+  }, [commercialPeriod, salesByDay, viewMode]);
 
-  const goal = period === 'Mes Atual' ? monthlyGoal : monthlyGoal / 2;
+  // Meta considerada por período comercial
+  const goal = viewMode === 'fortnight' ? monthlyGoal / 2 : monthlyGoal;
 
-  const totalVendas = periodSales.length
+  const totalSales = periodSales.length
     ? periodSales[periodSales.length - 1].y
     : 0;
 
   const statusMeta =
-    totalVendas < goal
+    totalSales < goal
       ? 'Abaixo da meta'
-      : totalVendas === goal
+      : totalSales === goal
       ? 'Meta atingida'
       : 'Meta superada';
 
   const corStatus =
-    totalVendas < goal
-      ? 'red'
-      : totalVendas === goal
-      ? '#16a34a'
-      : '#3b82f6';
+    totalSales < goal ? 'red' : totalSales === goal ? '#16a34a' : '#3b82f6';
 
   const options: ApexOptions = {
     chart: {
@@ -127,7 +124,7 @@ function TasksAnalytics( { salesData }: Props ) {
       toolbar: { show: false }
     },
     stroke: {
-      curve: 'smooth',
+      curve: 'stepline',
       width: 6
     },
     colors: [corStatus],
@@ -140,7 +137,7 @@ function TasksAnalytics( { salesData }: Props ) {
         }
       },
       title: {
-        text: 'Dias do mês',
+        text: 'Dias do período comercial',
         style: {
           color: 'white'
         }
@@ -165,13 +162,25 @@ function TasksAnalytics( { salesData }: Props ) {
       }
     },
     tooltip: {
-      shared: true,
-      intersect: false
+      enabled: true,
+      theme: theme.palette.mode,
+      x: {
+        show: true,
+        formatter: (value) => `Data: ${value}`
+      },
+      y: {
+        formatter: (value) => `${value} ${value === 1 ? 'venda' : 'vendas'}`,
+        title: {
+          formatter: () => 'Acumulado:'
+        }
+      },
+      marker: {
+        show: true
+      }
     },
     legend: {
       position: 'bottom'
     },
-
     annotations: {
       yaxis: [
         {
@@ -196,7 +205,7 @@ function TasksAnalytics( { salesData }: Props ) {
       data: periodSales
     }
   ];
-  
+
   return (
     <Box>
       <Box
@@ -206,6 +215,58 @@ function TasksAnalytics( { salesData }: Props ) {
         justifyContent="space-between"
       >
         <Typography variant="h4">Análise de Vendas</Typography>
+        <ToggleButtonGroup
+          exclusive
+          size="small"
+          value={viewMode}
+          onChange={(_, value) => {
+            if (value !== null) {
+              setViewMode(value);
+            }
+          }}
+          sx={{
+            bgcolor: 'action.hover',
+            borderRadius: '20px',
+            p: '3px',
+            gap: '4px',
+
+            '& .MuiToggleButtonGroup-grouped': {
+              border: 0,
+              borderRadius: '20px !important',
+              margin: 0,
+              px: 1.5,
+              py: 0.4,
+              minHeight: 26,
+              fontSize: '11px',
+              fontWeight: 500,
+              textTransform: 'none',
+              color: 'text.secondary',
+              opacity: 0.65,
+
+              '&.Mui-selected': {
+                opacity: 1,
+                bgcolor: 'background.paper',
+                color: 'primary.main',
+                fontWeight: 600,
+                boxShadow: '0 1px 4px rgba(0,0,0,0.12)',
+
+                '&:hover': {
+                  bgcolor: 'background.paper'
+                }
+              },
+
+              '&:hover': {
+                opacity: 1,
+                bgcolor: 'action.selected'
+              }
+            }
+          }}
+        >
+          <ToggleButton value="fortnight">Quinzena</ToggleButton>
+
+          <ToggleButton value="full">Mês todo</ToggleButton>
+        </ToggleButtonGroup>
+
         <Button
           size="small"
           variant="contained"
@@ -213,59 +274,70 @@ function TasksAnalytics( { salesData }: Props ) {
           ref={actionRef1}
           onClick={() => setOpenMenuPeriod(true)}
           endIcon={<ExpandMoreTwoToneIcon fontSize="small" />}
+          disabled={commercialPeriods.length === 0}
         >
-          {period}
+          {commercialPeriod?.name || 'Carregando períodos...'}
         </Button>
       </Box>
 
-      <Chart
-        options={options}
-        series={series}
-        type="line"
-        height={350}
-        width="100%"
-      />
-      <Box
-        display="flex"
-        alignItems={'center'}
-        justifyContent={'space-between'}
-      >
-        <Chip
-          label={`${statusMeta} - ${totalVendas}/${goal} vendas`}
-          sx={{
-            backgroundColor: corStatus,
-            color: '#fff',
-            fontWeight: 'bold'
-          }}
-        />
+      {commercialPeriod ? (
+        <>
+          <Chart
+            options={options}
+            series={series}
+            type="line"
+            height={350}
+            width="100%"
+          />
 
-        <Menu
-          disableScrollLock
-          anchorEl={actionRef1.current}
-          onClose={() => setOpenMenuPeriod(false)}
-          open={openPeriod}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'right'
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'right'
-          }}
-        >
-          {periods.map((_period) => (
-            <MenuItem
-              key={_period.value}
-              onClick={() => {
-                setPeriod(_period.text);
-                setOpenMenuPeriod(false);
+          <Box
+            display="flex"
+            alignItems="center"
+            justifyContent="space-between"
+          >
+            <Chip
+              label={`${statusMeta} - ${totalSales}/${goal} vendas`}
+              sx={{
+                backgroundColor: corStatus,
+                color: '#fff',
+                fontWeight: 'bold'
+              }}
+            />
+
+            <Menu
+              disableScrollLock
+              anchorEl={actionRef1.current}
+              onClose={() => setOpenMenuPeriod(false)}
+              open={openPeriod}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right'
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right'
               }}
             >
-              {_period.text}
-            </MenuItem>
-          ))}
-        </Menu>
-      </Box>
+              {commercialPeriods.map((item) => (
+                <MenuItem
+                  key={item.id}
+                  selected={commercialPeriod.id === item.id}
+                  onClick={() => {
+                    setCommercialPeriod(item);
+                    setOpenMenuPeriod(false);
+                  }}
+                >
+                  {item.name}
+                </MenuItem>
+              ))}
+            </Menu>
+          </Box>
+        </>
+      ) : (
+        <Typography color="text.secondary">
+          Nenhum período comercial disponível.
+        </Typography>
+      )}
     </Box>
   );
 }

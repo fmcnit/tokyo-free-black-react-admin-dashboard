@@ -23,51 +23,65 @@ const EditEmployees = () => {
     
     const { getGroups, getOneEmployees, editEmployees } = useRequests()
 
-    const handleGetGroups = async () => {
-      const response = await getGroups()
-    
-      if(!response.detail){
-        setGroupsData(response.data.groups);
+    const handleEdit = async () =>{
+      const [name, email] = [nameInput, emailInput]
+      const groups = groupsInput.map((item) => item.id).join(',')
+
+      if(!name || !email){
+          setInfoMessage('Preencha todos os valores')
+          return
       }
 
+      setRequestLoading(true)
+      const response = await editEmployees(+employee_id, { name, email, groups })
+      
+      setRequestLoading(false)
+
+      if(response.detail){
+          setInfoMessage(response.detail)
+          return
+      }
+      navigate('/employees')
     }
 
-    const handleGetEmployee = async () => {
-      const response = await getOneEmployees(+employee_id);
-      
-      if (!response.detail) {
-        setNameInput(response.data.name);
-        setEmailInput(response.data.email);
-        setGroupsData(response.data.groups)
+    const loadEmployeeData = async () => {
+      try {
+        setRequestLoading(true);
+
+        const [employeeResponse, groupsResponse] = await Promise.all([
+          getOneEmployees(Number(employee_id)),
+          getGroups()
+        ]);
+
+        if (employeeResponse.detail) {
+          setInfoMessage(employeeResponse.detail);
+          return;
+        }
+
+        if (groupsResponse.detail) {
+          setInfoMessage(groupsResponse.detail);
+          return;
+        }
+
+        setNameInput(employeeResponse.data.name);
+        setEmailInput(employeeResponse.data.email);
+
+        setGroupsData(groupsResponse.data.groups);
+        const employeeGroups = employeeResponse.data.groups.filter(
+          (group): group is Group => typeof group !== 'string'
+        );
+        setGroupsInput(employeeGroups);
+
+      } catch(error) {
+        setInfoMessage('Não foi possível carregar os dados do funcionário.');
+      } finally {
+        setRequestLoading(false);
       }
     };
 
-    const handleEdit = async () =>{
-        const [name, email] = [nameInput, emailInput]
-        const groups = groupsInput.map((item) => item.id).join(',')
-
-        if(!name || !email){
-            setInfoMessage('Preencha todos os valores')
-            return
-        }
-
-        setRequestLoading(true)
-        const response = await editEmployees(+employee_id, { name, email, groups })
-        
-        setRequestLoading(false)
-
-        if(response.detail){
-            setInfoMessage(response.detail)
-            return
-        }
-        navigate('/employees')
-    }
-
     useEffect(() => {
-      Promise.resolve([handleGetEmployee(), handleGetGroups()]).finally(() => {
-        setRequestLoading(false);
-      })
-    },[]);
+      loadEmployeeData();
+    }, [employee_id]);
 
     return (
       <PermissionsMidleware codename="change_employee">
@@ -93,41 +107,47 @@ const EditEmployees = () => {
           message={infoMessage}
         />
 
-        <Container maxWidth="lg" sx={{
+        <Container
+          maxWidth="lg"
+          sx={{
             background: 'rgb(140, 12, 12, 0.9)',
             padding: 3,
             borderRadius: 2
-          }}>
+          }}
+        >
           <Stack maxWidth={700} spacing={3}>
             <TextField
               fullWidth
               label="Nome *"
               value={nameInput}
-              onChange={e => setNameInput(e.target.value)}
+              onChange={(e) => setNameInput(e.target.value)}
             />
             <TextField
               fullWidth
               label="Email *"
               value={emailInput}
-              onChange={e => setEmailInput(e.target.value)}
+              onChange={(e) => setEmailInput(e.target.value)}
             />
 
-            {groupsData.length >= 0 &&
-              <Autocomplete
+            {groupsData.length >= 0 && (
+              <Autocomplete<Group, true, false, false>
                 multiple
                 options={groupsData}
-                getOptionLabel={(option:Group)=> option.name}
-                value={groupsData.filter((itemData) => groupsInput.some(item => item.id == itemData.id))}
-                renderInput={(params)=>(
-                  <TextField 
+                getOptionLabel={(option) =>
+                  typeof option === 'string' ? option : option.name
+                }
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                value={groupsInput}
+                onChange={(_, value) => setGroupsInput(value)}
+                renderInput={(params) => (
+                  <TextField
                     {...params}
-                    label='Cargos do funcionário'
+                    label="Cargos do funcionário"
                     placeholder="Selecione"
                   />
-                )} 
-                onChange={(e, value:Group[])=> setGroupsInput(value)}
+                )}
               />
-            }
+            )}
 
             <Button
               variant="outlined"

@@ -8,6 +8,7 @@ import SuspenseLoader from 'src/components/SuspenseLoader';
 
 
 
+
 const Loader = (Component) => (props) =>
   (
     <Suspense fallback={<SuspenseLoader />}>
@@ -54,8 +55,8 @@ const AddSales = Loader(lazy(() => import('src/content/pages/Sales/Sales-add')))
 const Campaigns = Loader(
   lazy(() => import('src/content/pages/Campaigns/Campaigns'))
 );
-const AddCampaigns = Loader(
-  lazy(() => import('src/content/pages/Campaigns/Campaigns-add'))
+const CampaignFormPage = Loader(
+  lazy(() => import('src/content/pages/Campaigns/CampaignFormPage'))
 );
 // Importer
 
@@ -143,12 +144,13 @@ const routes: RouteObject[] = [
         element: <SidebarLayout />,
         children: [
           {
-            path: 'campaigns',
+            path: 'campaigns/view',
             element: <Campaigns />
           },
+
           {
-            path: 'campaigns-add',
-            element: <AddCampaigns />
+            path: 'campaigns/add',
+            element: <CampaignFormPage mode="create" />
           }
         ]
       },

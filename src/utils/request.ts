@@ -2,10 +2,10 @@ import { ApiGetUser, ApiSignIn } from 'src/models/auth';
 import { useApi } from './api';
 import { ApiGetPermissions } from 'src/models/permission';
 import { ApiGetGroups, ApiGetOneGroup } from 'src/models/groups';
-import { ApiGetEmployeeRewardsDetail, ApiGetEmployees, ApiGetOneEmployee } from 'src/models/employee';
+import { ApiGetEmployees, ApiGetOneEmployee } from 'src/models/employee';
 
 import { ApiGetOneSale, ApiGetSales } from 'src/models/sales';
-import { ApiGetCampaigns, ApiGetOneCampaign, ApiGetTotalRewards } from 'src/models/Campaings';
+import { ApiGetCampaignRewards, ApiGetCampaigns, ApiGetCommercialPeriods, ApiGetOneCampaign, CampaignPayload } from 'src/models/Campaings';
 import { ApiImportSalesExcel } from 'src/models/Import_sales_excel';
 
 // Authentication
@@ -241,67 +241,57 @@ const getOneCampaign = async (id: number)=>{
   return response
 }
 
-const addCampaigns = async ({
-    name,
-    description,
-    start_date,
-    end_date,
-    reward_amount,
-    status,
-    min_quantity,
-    min_quantity_rp,
-    
-}: {
-    name: string;
-    description: string | null;
-    start_date: string;
-    end_date: string;
-    reward_amount: string;
-    status: 'draft' | 'active' | 'finished' | 'canceled';
-    min_quantity: number;
-    min_quantity_rp: number;
-}) => {
-  const response = await useApi('companies/campaigns', 'POST', {
-    name,
-    description,
-    start_date,
-    end_date,
-    reward_amount,
-    status,
-    min_quantity,
-    min_quantity_rp,
+const addCampaign = (data: CampaignPayload) => {
+  return useApi<ApiGetOneCampaign>('companies/campaigns', 'POST', data);
+};
 
-  });
-
-  return response;
+const updateCampaign = (id: number, data: Partial<CampaignPayload>) => {
+  return useApi<ApiGetOneCampaign>(`companies/campaigns/${id}`, 'PUT', data);
 };
 
 const deleteCampaigns = async (id: number) => {
-  const response = await useApi(`companies/campaigns/${id}`, 'DELETE');
+  const response = await  useApi(`companies/campaigns/${id}`, 'DELETE');
 
   return response;
 };
 
-const getCampaignRewards= async (employee) =>{
-    const response = await useApi<ApiGetTotalRewards>(`companies/campaigns/rewards/${employee}`, 'GET');
-    
-    return response;
-}
 
-const getEmployeeCampaignRewardsDetail = async (employee) =>{
-  const response = await useApi<ApiGetEmployeeRewardsDetail>(`companies/campaigns/employee-rewards/${employee}`, 'GET');
+const getEmployeeCampaignRewards = async (employeeId: number) => {
+  const response = await useApi<ApiGetCampaignRewards>(
+    `companies/campaign-rewards/${employeeId}`,
+    'GET'
+  );
 
   return response;
 };
 
-const importSalesExcel = async (file: File): Promise<ApiImportSalesExcel> => {
+// Commercial Periods
+const getCommercialPeriods = async () => {
+  const response = await useApi<ApiGetCommercialPeriods>(
+    'companies/commercial-periods',
+    'GET'
+  );
+
+  return response;
+};
+
+// Import Sales Excel
+
+const importSalesExcel = async (
+  file: File
+): Promise<{
+  data?: ApiImportSalesExcel;
+  detail: string;
+}> => {
   const formData = new FormData();
 
   formData.append('file', file);
-
-  const response = await useApi<ApiImportSalesExcel>('datacenter/import-sales', 'POST', formData);
-
-  return response.data;
+  
+  return useApi<ApiImportSalesExcel>(
+    'datacenter/import-sales',
+    'POST',
+    formData
+  );
 };
 
 export const useRequests = () => ({
@@ -335,13 +325,18 @@ export const useRequests = () => ({
 
   //Campaigns
   getOneCampaign,
-  addCampaigns,
+  addCampaign,
   getCampaigns,
   deleteCampaigns,
-  getCampaignRewards,
-  getEmployeeCampaignRewardsDetail,
+  updateCampaign,
 
-  // Excel
+  // Commercial Periods
+  getCommercialPeriods,
+
+  //getCampaignRewards,
+  getEmployeeCampaignRewards,
+
+  //Excel
   importSalesExcel
 
 })

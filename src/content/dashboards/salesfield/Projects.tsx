@@ -19,7 +19,6 @@ import Text from 'src/components/Text';
 import CalendarTodayTwoToneIcon from '@mui/icons-material/CalendarTodayTwoTone';
 import CheckTwoToneIcon from '@mui/icons-material/CheckTwoTone';
 import StarTwoToneIcon from '@mui/icons-material/StarTwoTone';
-import CampaignCard from 'src/components/CampaignCard';
 
 const AvatarWrapperSuccess = styled(Avatar)(
   ({ theme }) => `
@@ -78,7 +77,7 @@ function Projects() {
       
   {/* Cards das Campanhas */}
       <Grid container spacing={4}>
-        <CampaignCard />  
+        
         
       </Grid>
     </>

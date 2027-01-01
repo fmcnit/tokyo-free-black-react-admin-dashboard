@@ -99,7 +99,9 @@ export default function ImportSales() {
 
       const response = await importSalesExcel(file);
 
-      setResult(response);
+      if (response.data) {
+        setResult(response.data);
+      }
 
     } catch (err: any) {
 

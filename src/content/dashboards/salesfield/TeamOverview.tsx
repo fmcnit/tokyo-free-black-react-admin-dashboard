@@ -2,14 +2,9 @@ import {
   Box,
   Grid,
   Typography,
-  Avatar,
-  Badge,
-  Tooltip,
-  useTheme,
   LinearProgress,
   styled
 } from '@mui/material';
-import { formatDistance, subDays, subMinutes, subHours } from 'date-fns';
 import Text from 'src/components/Text';
 import { Group } from 'src/models/groups';
 
@@ -73,6 +68,8 @@ function TeamOverview( { name, group, salesGoal, salesDone, children }: PropsTea
       </Grid>
       <Grid pl={2} container xs={1} md={8}>
         {children}
+    
+        {salesDone < salesGoal && <Text color="black">Simulação de valores condicionado ao atingimento da meta</Text>}
       </Grid>
     </Grid>
   );

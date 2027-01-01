@@ -5,7 +5,7 @@ export interface ApiImportSalesExcel {
   ignored: number;
   errors: {
     row: number;
-    contract: string;
+    contract: string | null;
     errors: string[];
   }[];
 }

@@ -164,8 +164,8 @@ function SidebarMenu() {
   const { handlePermissionExists } = useAuth();
 
   return (
-    <>
-      <MenuWrapper>
+    <Box sx={{ px: 2}}>
+      <MenuWrapper >
         <List
           component="div"
           subheader={
@@ -317,7 +317,7 @@ function SidebarMenu() {
                   disableRipple
                   component={RouterLink}
                   onClick={closeSidebar}
-                  to="/campaigns"
+                  to="/campaigns/view"
                   startIcon={<FormatListBulleted />}
                 >
                   Gerenciar
@@ -328,7 +328,7 @@ function SidebarMenu() {
                   disableRipple
                   component={RouterLink}
                   onClick={closeSidebar}
-                  to="/campaigns-add"
+                  to="/campaigns/add"
                   startIcon={<Add />}
                 >
                   Adicionar
@@ -362,7 +362,7 @@ function SidebarMenu() {
           </SubMenuWrapper>
         </List>
       </MenuWrapper>
-    </>
+    </Box>
   );
 }
 

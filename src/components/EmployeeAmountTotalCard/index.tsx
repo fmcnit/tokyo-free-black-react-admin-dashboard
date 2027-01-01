@@ -1,8 +1,6 @@
 import {
-  Box,
   Card,
   CardContent,
-  Chip,
   Divider,
   Grid,
   Stack,
@@ -11,27 +9,19 @@ import {
 
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
+
 import StatCard from 'src/components/StatCard';
-import { EmployeeCampaignRewardDetail, EmployeeDetail } from 'src/models/employee';
 import { currency } from 'src/utils/formatCurrent';
 
-const statusLabels = {
-  pending: 'Pendente',
-  approved: 'Aprovada',
-  paid: 'Paga',
-  canceled: 'Cancelada'
-};
-
-
-
 type EmployeeRewardsDetailProps = {
-  total_rewards?: number;
-  salesComissionAndInstallation?: number;
-  // total_rewards_details: EmployeeCampaignRewardDetail[];
-  // employee_details: EmployeeDetail;
+  total_rewards: number;
+  salesComissionAndInstallation: number;
 };
 
-function EmployeeAmountTotalCard({ total_rewards, salesComissionAndInstallation }: EmployeeRewardsDetailProps) {
+function EmployeeAmountTotalCard({
+  total_rewards = 0,
+  salesComissionAndInstallation = 0
+}: EmployeeRewardsDetailProps) {
   const totalComission = total_rewards + salesComissionAndInstallation;
 
   return (
@@ -47,7 +37,9 @@ function EmployeeAmountTotalCard({ total_rewards, salesComissionAndInstallation 
         <Stack alignItems="left" spacing={1}>
           <Typography variant="h4">Comissão Aproximada</Typography>
         </Stack>
+
         <Divider orientation="vertical" flexItem sx={{ mx: 1 }} />
+
         <Grid container spacing={2}>
           <Grid item xs={3} md={4}>
             <StatCard
@@ -63,14 +55,14 @@ function EmployeeAmountTotalCard({ total_rewards, salesComissionAndInstallation 
               icon={<MonetizationOnIcon />}
               title="Total Em Campanhas"
               value={currency(total_rewards)}
-              
               color="#10B981"
             />
           </Grid>
+
           <Grid item xs={3} md={4}>
             <StatCard
               title="Total Comissão"
-              value={currency(parseInt(totalComission.toFixed(2)))}
+              value={currency(totalComission)}
               icon={<MonetizationOnIcon />}
               color="#10B981"
             />

@@ -101,7 +101,11 @@ function Logo() {
   return (
     <TooltipWrapper title="Dashboard Sales Field" arrow>
       <LogoWrapper to="/employees">
-        
+        <img
+          src="/public/icon-192x192.png"
+          alt="Logo"
+          style={{ width: '100%' }}
+        />
       </LogoWrapper>
     </TooltipWrapper>
   );

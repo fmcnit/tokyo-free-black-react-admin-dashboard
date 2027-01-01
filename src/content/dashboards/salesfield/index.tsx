@@ -1,5 +1,9 @@
-import { ChangeEvent, useEffect, useState } from 'react';
+import { ChangeEvent, useEffect, useState, useMemo } from 'react';
+import { useRequests } from 'src/utils/request';
+import { useParams } from 'react-router';
+
 import { Helmet } from 'react-helmet-async';
+
 import PageHeader from './PageHeader';
 import Footer from 'src/components/Footer';
 import {
@@ -11,8 +15,9 @@ import {
   Card,
   Box,
   useTheme,
-  Avatar,
-  styled
+  styled,
+  CircularProgress,
+  Typography
 } from '@mui/material';
 import PageTitleWrapper from 'src/components/PageTitleWrapper';
 
@@ -21,16 +26,15 @@ import TasksAnalytics from './TasksAnalytics';
 import Performance from './Performance';
 import Projects from './Projects';
 import Profile from './Profile';
-import { useRequests } from 'src/utils/request';
-import { useParams } from 'react-router';
-import { Group } from 'src/models/groups';
+
 import SalesList from './SalesList';
-import { SaleDetail, Sales } from 'src/models/sales';
 import SalesTable from 'src/components/SalesTable';
-import { ApiGetTotalRewards, Campaigns, EmployeeCampaignReward } from 'src/models/Campaings';
+
 import EmployeeAmountTotalCard from 'src/components/EmployeeAmountTotalCard';
-import { ApiGetEmployeeRewardsDetail } from 'src/models/employee';
 import EmployeeCampaignPanel from './EmployeeCampaignCard';
+
+import { CampaignReward, CommercialPeriod } from 'src/models/Campaings';
+import { EmployeeDetail } from 'src/models/employee';
 
 const TabsContainerWrapper = styled(Box)(
   ({ theme }) => `
@@ -117,51 +121,163 @@ const TabsContainerWrapper = styled(Box)(
 
 function SalesField() {
   const theme = useTheme();
- 
-  const [currentTab, setCurrentTab] = useState<string>('analytics');
 
-  const [employeeId, setEmployeeId] = useState<number>(0);
-  const [employeeSales, setEmployeeSales] = useState<SaleDetail[]>([]);
-  const [nameEmployee, setNameEmployee] = useState('');
-  const [emailEmployee, setEmailEmployee] = useState('');
-  const [groupsEmployee, setGroupsEmployee] = useState<Group[]>([]);
-  const [registration, setRegistration] = useState('');
-
-  const [totalRewardsDetails, setTotalRewardsDetails] =
-    useState<ApiGetEmployeeRewardsDetail | null>(null);
+  const { id: userId } = useParams();
 
   const salesGoal = 6; // Define a goal for the number of sales
 
-  const { getEmployeeByUserId, getEmployeeCampaignRewardsDetail } =
-    useRequests();
+  const [currentTab, setCurrentTab] = useState<string>('analytics');
+  const [loadingEmployee, setLoadingEmployee] = useState(true);
 
-  const { id: userId } = useParams()
+  const [employee, setEmployee] = useState<EmployeeDetail | null>(null);
+  const [employeeRewards, setEmployeeRewards] = useState<CampaignReward[]>([]);
 
-  const handleGetEmployeeSalesById = async () => {
-    
-    const employeeData = await getEmployeeByUserId(+userId);
-    if (employeeData.detail) {
-      return
-    }  
-    setEmployeeId(employeeData.data.id);
-    setNameEmployee(employeeData.data.name);
-    setEmailEmployee(employeeData.data.email);
-    setRegistration(employeeData.data.registration);
-    setGroupsEmployee(employeeData.data.groups);
-    setEmployeeSales(employeeData.data.sales)
-    
-    const campaignRewardsResponse = await getEmployeeCampaignRewardsDetail(employeeData.data.id);
-    
-    if(campaignRewardsResponse.detail){
-      return
-    }
-    setTotalRewardsDetails(campaignRewardsResponse.data);
-  }
+  const [commercialPeriods, setCommercialPeriods] = useState<
+    CommercialPeriod[]
+  >([]);
 
-  useEffect(()=>{
-    handleGetEmployeeSalesById()
-  },[])
+  const [commercialPeriod, setCommercialPeriod] =
+    useState<CommercialPeriod | null>(null);
+
+  const [loadingPeriods, setLoadingPeriods] = useState(true);
   
+  const employeeSales = useMemo(() => employee?.sales ?? [], [employee]);
+
+  const { getEmployeeByUserId, getEmployeeCampaignRewards, getCommercialPeriods } = useRequests();
+
+  const finishedSales = useMemo(
+      () => employeeSales.filter((sale) => sale.status === 'finished'),
+      [employeeSales]
+    );
+  
+  const periodSales = useMemo(() => {
+    if (!commercialPeriod) return [];
+
+    return finishedSales.filter((sale) => {
+      const date = sale.date_sale.slice(0, 10);
+
+      return (
+        date >= commercialPeriod.start_date && date <= commercialPeriod.end_date
+      );
+    });
+  }, [finishedSales, commercialPeriod]);
+
+  // Recompensas vinculadas ao período comercial selecionado
+  const periodRewards = useMemo(() => {
+    if (!commercialPeriod) return [];
+
+    return employeeRewards.filter(
+      (reward) => reward.commercial_period === commercialPeriod.id
+    );
+  }, [employeeRewards, commercialPeriod]);
+
+  // Get Employee data based on userId from the URL
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadEmployeeData = async () => {
+      setLoadingEmployee(true);
+      setEmployee(null);
+      setEmployeeRewards([]);
+
+      if (!userId) {
+        setLoadingEmployee(false);
+        return;
+      }
+
+      try {
+        const employeeResponse = await getEmployeeByUserId(Number(userId));
+
+        if (!isMounted) return;
+
+        if (employeeResponse.detail || !employeeResponse.data) {
+          return;
+        }
+
+        const employeeData = employeeResponse.data;
+
+        setEmployee(employeeData);
+
+        const rewardsResponse = await getEmployeeCampaignRewards(
+          employeeData.id
+        );
+
+        if (!isMounted) return;
+
+        if (!rewardsResponse.detail && rewardsResponse.data) {
+          setEmployeeRewards(rewardsResponse.data.rewards ?? []);
+        }
+      } catch (error) {
+        console.error('Erro ao carregar dados do funcionário:', error);
+      } finally {
+        if (isMounted) {
+          setLoadingEmployee(false);
+        }
+      }
+    };
+
+    loadEmployeeData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [userId]);
+
+  // PeriodsCommercials
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadCommercialPeriods = async () => {
+      setLoadingPeriods(true);
+
+      try {
+        const response = await getCommercialPeriods();
+
+        if (!isMounted) return;
+
+        if (response.detail || !response.data) {
+          return;
+        }
+
+        const periods = [...response.data.commercial_periods].sort((a, b) =>
+          a.start_date.localeCompare(b.start_date)
+        );
+
+        setCommercialPeriods(periods);
+
+        if (!periods.length) {
+          setCommercialPeriod(null);
+          return;
+        }
+
+        const now = new Date();
+
+        const today = [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, '0'),
+          String(now.getDate()).padStart(2, '0')
+        ].join('-');
+
+        const currentPeriod = periods.find(
+          (period) => period.start_date <= today && period.end_date >= today
+        );
+
+        setCommercialPeriod(currentPeriod ?? periods[periods.length - 1]);
+      } catch (error) {
+        console.error('Erro ao carregar períodos comerciais:', error);
+      } finally {
+        if (isMounted) {
+          setLoadingPeriods(false);
+        }
+      }
+    };
+
+    loadCommercialPeriods();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [getCommercialPeriods]);
 
   const tabs = [
     { value: 'analytics', label: 'Analise de Comissão' },
@@ -172,17 +288,29 @@ function SalesField() {
     setCurrentTab(value);
   };
 
-  const handleSalesComissionAndInstallation = () => {
-    
-    if(employeeSales.length === 0){
-      return 0
-    }
-    const salesComission = employeeSales.reduce((total, sale) => total + sale.comission_amount, 0);
-    const installationComission = employeeSales.reduce((total, sale) => total + sale.amount_installation, 0);
-    return salesComission + installationComission;
-  }
+  // Calculate total commission and installation from employeeSales
+  const salesComissionAndInstallation = useMemo(() => {
+    return periodSales.reduce(
+      (total, sale) =>
+        total +
+        Number(sale.commission_amount || 0) +
+        Number(sale.amount_installation || 0),
+      0
+    );
+  }, [periodSales]);
 
-  const salesComissionAndInstallation = handleSalesComissionAndInstallation();
+
+  // Calculate total rewards from periodRewards
+  const totalRewards = useMemo(() => {
+    return periodRewards.reduce((total, reward) => {
+      if (reward.status !== 'active' || reward.reward_type !== 'money') {
+        return total;
+      }
+
+      return total + Number(reward.final_amount || 0);
+    }, 0);
+  }, [periodRewards]);
+
 
   return (
     <>
@@ -191,9 +319,9 @@ function SalesField() {
       </Helmet>
       <PageTitleWrapper>
         <PageHeader
-          name={nameEmployee}
-          email={emailEmployee}
-          registration={registration}
+          name={employee?.name || 'Funcionário não encontrado'}
+          email={employee?.email || 'Email não encontrado'}
+          registration={employee?.registration || 'Registro não encontrado'}
         />
       </PageTitleWrapper>
       <Container maxWidth="lg">
@@ -223,17 +351,29 @@ function SalesField() {
               <>
                 <Grid item xs={12}>
                   <Box p={4}>
-                    <TeamOverview
-                      name={nameEmployee}
-                      group={groupsEmployee}
-                      salesGoal={salesGoal}
-                      salesDone={employeeSales.length}
-                    >
-                      <EmployeeAmountTotalCard
-                        total_rewards={totalRewardsDetails?.total_rewards || 0}
-                        salesComissionAndInstallation={salesComissionAndInstallation}
-                      />
-                    </TeamOverview>
+                    {loadingEmployee || loadingPeriods ? (
+                      <Box display="flex" justifyContent="center" py={4}>
+                        <CircularProgress />
+                      </Box>
+                    ) : employee ? (
+                      <TeamOverview
+                        name={employee.name}
+                        group={employee.groups ?? []}
+                        salesGoal={salesGoal}
+                        salesDone={periodSales.length}
+                      >
+                        <EmployeeAmountTotalCard
+                          total_rewards={totalRewards}
+                          salesComissionAndInstallation={
+                            salesComissionAndInstallation
+                          }
+                        />
+                      </TeamOverview>
+                    ) : (
+                      <Typography color="text.secondary">
+                        Funcionário não encontrado.
+                      </Typography>
+                    )}
                   </Box>
                 </Grid>
                 <Grid item xs={12}>
@@ -245,26 +385,42 @@ function SalesField() {
                     }}
                   >
                     <Grid container spacing={4}>
-                      <Grid item xs={12} sm={6} md={8}>
-                        <TasksAnalytics salesData={employeeSales} />
-                      </Grid>
-                      <Grid item xs={12} sm={6} md={4}>
-                        <Performance
-                          totalSales={employeeSales}
-                          salesGoal={salesGoal}
-                        />
-                      </Grid>
-                      
-                      
+                      {loadingEmployee || loadingPeriods ? (
+                        <Grid item xs={12}>
+                          <Box display="flex" justifyContent="center" py={4}>
+                            <CircularProgress />
+                          </Box>
+                        </Grid>
+                      ) : (
+                        <>
+                          <Grid item xs={12} sm={6} md={8}>
+                            <TasksAnalytics
+                              salesData={periodSales}
+                              commercialPeriods={commercialPeriods}
+                              commercialPeriod={commercialPeriod}
+                              setCommercialPeriod={setCommercialPeriod}
+                            />
+                          </Grid>
+
+                          <Grid item xs={12} sm={6} md={4}>
+                            <Performance
+                              totalSales={periodSales}
+                              salesGoal={salesGoal}
+                            />
+                          </Grid>
+                        </>
+                      )}
                     </Grid>
                   </Box>
                 </Grid>
                 <Grid item xs={12} padding={1}>
-                  {totalRewardsDetails && (
-                        <EmployeeCampaignPanel
-                          rewardsDetails={totalRewardsDetails}
-                        />
-                      )}
+                  {loadingEmployee || loadingPeriods ? (
+                    <Box display="flex" justifyContent="center" py={4}>
+                      <CircularProgress />
+                    </Box>
+                  ) : (
+                    <EmployeeCampaignPanel rewards={periodRewards} />
+                  )}
                 </Grid>
                 <Grid item xs={12}>
                   <Box p={4}>
@@ -295,9 +451,11 @@ function SalesField() {
                       <Grid item xs={12} md={6}>
                         <Box p={4}>
                           <Profile
-                            name={nameEmployee}
-                            email={emailEmployee}
-                            group={groupsEmployee}
+                            name={
+                              employee?.name || 'Funcionário não encontrado'
+                            }
+                            email={employee?.email || 'Email não encontrado'}
+                            group={employee?.groups ?? []}
                           />
                         </Box>
                       </Grid>
@@ -324,5 +482,3 @@ function SalesField() {
 }
 
 export default SalesField;
-
-

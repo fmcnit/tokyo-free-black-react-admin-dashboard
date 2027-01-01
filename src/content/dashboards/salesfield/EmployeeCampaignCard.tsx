@@ -11,28 +11,31 @@ import {
 
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
+
 import StatCard from 'src/components/StatCard';
-import { EmployeeCampaignRewardDetail, EmployeeDetail } from 'src/models/employee';
+import { CampaignReward } from 'src/models/Campaings';
 import { currency } from 'src/utils/formatCurrent';
 
+type EmployeeCampaignPanelProps = {
+  rewards: CampaignReward[];
+};
+
 const statusLabels = {
-  pending: 'Pendente',
-  approved: 'Aprovada',
-  paid: 'Paga',
-  canceled: 'Cancelada'
+  active: 'Conquistada',
+  cancelled: 'Cancelada'
 };
 
-type EmployeeRewardsDetailProps = {
-  total_rewards: number;
-  total_rewards_details: EmployeeCampaignRewardDetail[];
-  employee_details: EmployeeDetail;
-};
+function EmployeeCampaignPanel({ rewards }: EmployeeCampaignPanelProps) {
+  const activeRewards = rewards.filter((reward) => reward.status === 'active');
 
-function EmployeeCampaignPanel({
-  rewardsDetails
-}: {
-  rewardsDetails: EmployeeRewardsDetailProps;
-}) {
+  const totalRewards = activeRewards.reduce((total, reward) => {
+    if (reward.reward_type !== 'money') {
+      return total;
+    }
+
+    return total + Number(reward.final_amount || 0);
+  }, 0);
+
   return (
     <Card variant="outlined" sx={{ my: 1 }}>
       <CardContent sx={{ p: 3 }}>
@@ -45,7 +48,7 @@ function EmployeeCampaignPanel({
           <Grid item xs={12} md={4}>
             <StatCard
               title="Campanhas conquistadas"
-              value={String(rewardsDetails.total_rewards_details.length)}
+              value={String(activeRewards.length)}
               icon={<EmojiEventsIcon />}
               color="#F59E0B"
             />
@@ -54,7 +57,7 @@ function EmployeeCampaignPanel({
           <Grid item xs={12} md={4}>
             <StatCard
               title="Total ganho"
-              value={currency(rewardsDetails.total_rewards)}
+              value={currency(totalRewards)}
               icon={<MonetizationOnIcon />}
               color="#10B981"
             />
@@ -67,16 +70,15 @@ function EmployeeCampaignPanel({
           Histórico de campanhas
         </Typography>
 
-        {!rewardsDetails?.total_rewards_details ||
-        rewardsDetails.total_rewards_details.length === 0 ? (
+        {rewards.length === 0 ? (
           <Typography color="text.secondary">
-            Este funcionário ainda não conquistou campanhas.
+            Este funcionário ainda não possui campanhas.
           </Typography>
         ) : (
           <Stack spacing={2}>
-            {rewardsDetails.total_rewards_details.map((reward, index) => (
+            {rewards.map((reward) => (
               <Box
-                key={`${reward.campaign__name}-${index}`}
+                key={reward.id}
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
@@ -87,18 +89,43 @@ function EmployeeCampaignPanel({
               >
                 <Box>
                   <Typography fontWeight="bold">
-                    {reward.campaign__name}
+                    {reward.campaign_name}
                   </Typography>
-                  <Chip size="small" label="Conquistada" color="success" />
+
+                  <Chip
+                    size="small"
+                    label={statusLabels[reward.status]}
+                    color={reward.status === 'active' ? 'success' : 'default'}
+                  />
+
+                  {reward.reward_type === 'product' && (
+                    <Typography variant="body2" color="text.secondary">
+                      Produto: {reward.product_name}
+                    </Typography>
+                  )}
+
+                  <Typography variant="caption" color="text.secondary">
+                    Conquistada em:{' '}
+                    {new Date(reward.achieved_at).toLocaleDateString('pt-BR')}
+                  </Typography>
                 </Box>
 
-                <Stack direction="row" alignItems="center" spacing={2}>
-                  <Typography fontWeight="bold" color="success.main">
-                    {currency(Number(reward.total_rewards))}
+                {reward.reward_type === 'money' && (
+                  <Typography
+                    fontWeight="bold"
+                    color={
+                      reward.status === 'active'
+                        ? 'success.main'
+                        : 'text.secondary'
+                    }
+                  >
+                    {currency(Number(reward.final_amount || 0))}
                   </Typography>
+                )}
 
-                  
-                </Stack>
+                {reward.reward_type === 'product' && (
+                  <Chip label="Premiação em produto" color="info" />
+                )}
               </Box>
             ))}
           </Stack>
